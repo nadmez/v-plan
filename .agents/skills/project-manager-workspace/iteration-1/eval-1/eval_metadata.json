@@ -1,0 +1,10 @@
+{
+  "eval_id": 1,
+  "eval_name": "Pilot delivery planning with unconfirmed capacity",
+  "prompt": "İlk ücretsiz maç pilotunu 10 Ocak'ta teslim eder miyiz? Ekip kapasitesi henüz belli değil, bağımlılıkları da yazmadık. Bana teslim planının ilk taslağını çıkar.",
+  "assertions": [
+    "Treats January 10 as an unconfirmed target and does not invent an effort range or delivery commitment.",
+    "Sequences milestones with concrete dependencies and exit evidence, including independent TDD verification.",
+    "Names the missing capacity information and an actionable next step for assessing the target date."
+  ]
+}

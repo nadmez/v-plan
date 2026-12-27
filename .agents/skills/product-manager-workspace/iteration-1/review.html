@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eval Review</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg: #faf9f5;
+      --surface: #ffffff;
+      --border: #e8e6dc;
+      --text: #141413;
+      --text-muted: #b0aea5;
+      --accent: #d97757;
+      --accent-hover: #c4613f;
+      --green: #788c5d;
+      --green-bg: #eef2e8;
+      --red: #c44;
+      --red-bg: #fceaea;
+      --header-bg: #141413;
+      --header-text: #faf9f5;
+      --radius: 6px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Lora', Georgia, serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---- Header ---- */
+    .header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .header h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    .header .instructions {
+      font-size: 0.8rem;
+      opacity: 0.7;
+      margin-top: 0.25rem;
+    }
+    .header .progress {
+      font-size: 0.875rem;
+      opacity: 0.8;
+      text-align: right;
+    }
+
+    /* ---- Main content ---- */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* ---- Sections ---- */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      flex-shrink: 0;
+    }
+    .section-header {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.75rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .section-body {
+      padding: 1rem;
+    }
+
+    /* ---- Config badge ---- */
+    .config-badge {
+      display: inline-block;
+      padding: 0.2rem 0.625rem;
+      border-radius: 9999px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-left: 0.75rem;
+      vertical-align: middle;
+    }
+    .config-badge.config-primary {
+      background: rgba(33, 150, 243, 0.12);
+      color: #1976d2;
+    }
+    .config-badge.config-baseline {
+      background: rgba(255, 193, 7, 0.15);
+      color: #f57f17;
+    }
+
+    /* ---- Prompt ---- */
+    .prompt-text {
+      white-space: pre-wrap;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+    }
+
+    /* ---- Outputs ---- */
+    .output-file {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .output-file + .output-file {
+      margin-top: 1rem;
+    }
+    .output-file-header {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .output-file-header .dl-btn {
+      font-size: 0.7rem;
+      color: var(--accent);
+      text-decoration: none;
+      cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-weight: 500;
+      opacity: 0.8;
+    }
+    .output-file-header .dl-btn:hover {
+      opacity: 1;
+      text-decoration: underline;
+    }
+    .output-file-content {
+      padding: 0.75rem;
+      overflow-x: auto;
+    }
+    .output-file-content pre {
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+    }
+    .output-file-content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+    }
+    .output-file-content iframe {
+      width: 100%;
+      height: 600px;
+      border: none;
+    }
+    .output-file-content table {
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+      width: 100%;
+    }
+    .output-file-content table td,
+    .output-file-content table th {
+      border: 1px solid var(--border);
+      padding: 0.375rem 0.5rem;
+      text-align: left;
+    }
+    .output-file-content table th {
+      background: var(--bg);
+      font-weight: 600;
+    }
+    .output-file-content .download-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .output-file-content .download-link:hover {
+      background: var(--border);
+    }
+    .empty-state {
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    /* ---- Feedback ---- */
+    .prev-feedback {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.625rem 0.75rem;
+      margin-top: 0.75rem;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .prev-feedback-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.25rem;
+      color: var(--text-muted);
+    }
+    .feedback-textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      resize: vertical;
+      color: var(--text);
+    }
+    .feedback-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    .feedback-status {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      min-height: 1.1em;
+    }
+
+    /* ---- Grades (collapsible) ---- */
+    .grades-toggle {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .grades-toggle:hover {
+      color: var(--accent);
+    }
+    .grades-toggle .arrow {
+      margin-right: 0.5rem;
+      transition: transform 0.15s;
+      font-size: 0.75rem;
+    }
+    .grades-toggle .arrow.open {
+      transform: rotate(90deg);
+    }
+    .grades-content {
+      display: none;
+      margin-top: 0.75rem;
+    }
+    .grades-content.open {
+      display: block;
+    }
+    .grades-summary {
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .grade-badge {
+      display: inline-block;
+      padding: 0.125rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .grade-pass { background: var(--green-bg); color: var(--green); }
+    .grade-fail { background: var(--red-bg); color: var(--red); }
+    .assertion-list {
+      list-style: none;
+    }
+    .assertion-item {
+      padding: 0.625rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8125rem;
+    }
+    .assertion-item:last-child { border-bottom: none; }
+    .assertion-status {
+      font-weight: 600;
+      margin-right: 0.5rem;
+    }
+    .assertion-status.pass { color: var(--green); }
+    .assertion-status.fail { color: var(--red); }
+    .assertion-evidence {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      margin-top: 0.25rem;
+      padding-left: 1.5rem;
+    }
+
+    /* ---- View tabs ---- */
+    .view-tabs {
+      display: flex;
+      gap: 0;
+      padding: 0 2rem;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .view-tab {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.625rem 1.25rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+    .view-tab:hover { color: var(--text); }
+    .view-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .view-panel { display: none; }
+    .view-panel.active { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+
+    /* ---- Benchmark view ---- */
+    .benchmark-view {
+      padding: 1.5rem 2rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .benchmark-table {
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.8125rem;
+      width: 100%;
+      margin-bottom: 1.5rem;
+    }
+    .benchmark-table th, .benchmark-table td {
+      padding: 0.625rem 0.75rem;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+    .benchmark-table th {
+      font-family: 'Poppins', sans-serif;
+      background: var(--header-bg);
+      color: var(--header-text);
+      font-weight: 500;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .benchmark-table tr:hover { background: var(--bg); }
+    .benchmark-table tr.benchmark-row-with { background: rgba(33, 150, 243, 0.06); }
+    .benchmark-table tr.benchmark-row-without { background: rgba(255, 193, 7, 0.06); }
+    .benchmark-table tr.benchmark-row-with:hover { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-without:hover { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-table tr.benchmark-row-avg { font-weight: 600; border-top: 2px solid var(--border); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-with { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-without { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-delta-positive { color: var(--green); font-weight: 600; }
+    .benchmark-delta-negative { color: var(--red); font-weight: 600; }
+    .benchmark-notes {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+    .benchmark-notes h3 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+    }
+    .benchmark-notes ul {
+      list-style: disc;
+      padding-left: 1.25rem;
+    }
+    .benchmark-notes li {
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      margin-bottom: 0.375rem;
+    }
+    .benchmark-empty {
+      color: var(--text-muted);
+      font-style: italic;
+      text-align: center;
+      padding: 3rem;
+    }
+
+    /* ---- Navigation ---- */
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text);
+      transition: all 0.15s;
+    }
+    .nav-btn:hover:not(:disabled) {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .done-btn {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.5rem 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .done-btn:hover {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .done-btn.ready {
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+    }
+    .done-btn.ready:hover {
+      background: var(--accent-hover);
+    }
+    /* ---- Done overlay ---- */
+    .done-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+    }
+    .done-overlay.visible {
+      display: flex;
+    }
+    .done-card {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 2rem 3rem;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 500px;
+    }
+    .done-card h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .done-card p {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+    .done-card .btn-row {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+    .done-card button {
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+    .done-card button:hover {
+      background: var(--bg);
+    }
+    /* ---- Toast ---- */
+    .toast {
+      position: fixed;
+      bottom: 5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 0.625rem 1.25rem;
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      z-index: 200;
+    }
+    .toast.visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" style="height:100vh; display:flex; flex-direction:column;">
+    <div class="header">
+      <div>
+        <h1>Eval Review: <span id="skill-name"></span></h1>
+        <div class="instructions">Review each output and leave feedback below. Navigate with arrow keys or buttons. When done, copy feedback and paste into Claude Code.</div>
+      </div>
+      <div class="progress" id="progress"></div>
+    </div>
+
+    <!-- View tabs (only shown when benchmark data exists) -->
+    <div class="view-tabs" id="view-tabs" style="display:none;">
+      <button class="view-tab active" onclick="switchView('outputs')">Outputs</button>
+      <button class="view-tab" onclick="switchView('benchmark')">Benchmark</button>
+    </div>
+
+    <!-- Outputs panel (qualitative review) -->
+    <div class="view-panel active" id="panel-outputs">
+    <div class="main">
+      <!-- Prompt -->
+      <div class="section">
+        <div class="section-header">Prompt <span class="config-badge" id="config-badge" style="display:none;"></span></div>
+        <div class="section-body">
+          <div class="prompt-text" id="prompt-text"></div>
+        </div>
+      </div>
+
+      <!-- Outputs -->
+      <div class="section">
+        <div class="section-header">Output</div>
+        <div class="section-body" id="outputs-body">
+          <div class="empty-state">No output files found</div>
+        </div>
+      </div>
+
+      <!-- Previous Output (collapsible) -->
+      <div class="section" id="prev-outputs-section" style="display:none;">
+        <div class="section-header">
+          <div class="grades-toggle" onclick="togglePrevOutputs()">
+            <span class="arrow" id="prev-outputs-arrow">&#9654;</span>
+            Previous Output
+          </div>
+        </div>
+        <div class="grades-content" id="prev-outputs-content"></div>
+      </div>
+
+      <!-- Grades (collapsible) -->
+      <div class="section" id="grades-section" style="display:none;">
+        <div class="section-header">
+          <div class="grades-toggle" onclick="toggleGrades()">
+            <span class="arrow" id="grades-arrow">&#9654;</span>
+            Formal Grades
+          </div>
+        </div>
+        <div class="grades-content" id="grades-content"></div>
+      </div>
+
+      <!-- Feedback -->
+      <div class="section">
+        <div class="section-header">Your Feedback</div>
+        <div class="section-body">
+          <textarea
+            class="feedback-textarea"
+            id="feedback"
+            placeholder="What do you think of this output? Any issues, suggestions, or things that look great?"
+          ></textarea>
+          <div class="feedback-status" id="feedback-status"></div>
+          <div class="prev-feedback" id="prev-feedback" style="display:none;">
+            <div class="prev-feedback-label">Previous feedback</div>
+            <div id="prev-feedback-text"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav" id="outputs-nav">
+      <button class="nav-btn" id="prev-btn" onclick="navigate(-1)">&#8592; Previous</button>
+      <button class="done-btn" id="done-btn" onclick="showDoneDialog()">Submit All Reviews</button>
+      <button class="nav-btn" id="next-btn" onclick="navigate(1)">Next &#8594;</button>
+    </div>
+    </div><!-- end panel-outputs -->
+
+    <!-- Benchmark panel (quantitative stats) -->
+    <div class="view-panel" id="panel-benchmark">
+      <div class="benchmark-view" id="benchmark-content">
+        <div class="benchmark-empty">No benchmark data available. Run a benchmark to see quantitative results here.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Done overlay -->
+  <div class="done-overlay" id="done-overlay">
+    <div class="done-card">
+      <h2>Review Complete</h2>
+      <p>Your feedback has been saved. Go back to your Claude Code session and tell Claude you're done reviewing.</p>
+      <div class="btn-row">
+        <button onclick="closeDoneDialog()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ---- Embedded data (injected by generate_review.py) ----
+    const EMBEDDED_DATA = {"skill_name": "product-manager", "runs": [{"id": "eval-1-with_skill", "prompt": "Organizat\u00f6rler i\u00e7in cazip olur diye d\u00fc\u015f\u00fcn\u00fcyorum: takip ve ger\u00e7ek push'u ilk pilota \u00e7eksek mi? \u0130lk haftadan telefondan denemek istiyorum. v-plan a\u00e7\u0131s\u0131ndan de\u011ferlendir.", "eval_id": 1, "outputs": [{"name": "response.md", "type": "text", "content": "Takip ve ger\u00e7ek push\u2019u ilk teslime \u00e7ekmeyelim. \u0130lk hafta fiziksel iPhone ve Android\u2019de Expo Go ile \u00fccretsiz ma\u00e7 a\u00e7ma ve kat\u0131lmay\u0131 deneyelim. Ger\u00e7ek push\u2019u ikinci teslimde, fiziksel cihazlarda bir development build ile do\u011frulayal\u0131m. Telefonda ilk haftadan denemek i\u00e7in push gerekmiyor.\n\nTakip ve push, organizat\u00f6r\u00fcn yeni ma\u00e7\u0131 ilgilenen oyunculara tekrar tekrar duyurma y\u00fck\u00fcn\u00fc azaltabilir; oyuncular da uygun ma\u00e7lar\u0131 daha erken g\u00f6rebilir. Ama pilotun ilk sorusu \u015fu: Organizat\u00f6r ma\u00e7 a\u00e7abiliyor mu ve oyuncular kimin yer buldu\u011funu mesajla teyit etmeden kat\u0131labiliyor mu? Push\u2019u ba\u015ftan eklemek, cihaz kurulumu ve bildirim izinleriyle ilk denemeyi geni\u015fletir; duyuru ve kat\u0131l\u0131m sorunlar\u0131n\u0131 birbirinden ay\u0131rmay\u0131 da zorla\u015ft\u0131r\u0131r.\n\nK\u00fc\u00e7\u00fck deney: Mevcut bir grupta organizat\u00f6r ilk ma\u00e7\u0131 v-plan\u2019da a\u00e7s\u0131n, duyuruyu her zamanki kanaldan yaps\u0131n. Oyuncular uygulamada bo\u015f yeri g\u00f6r\u00fcp kat\u0131ls\u0131n. Ma\u00e7 saatine kadar kontenjan\u0131n dolup dolmad\u0131\u011f\u0131na, manuel teyit gerekip gerekmedi\u011fine ve organizat\u00f6r\u00fcn tekrar ma\u00e7 a\u00e7\u0131p a\u00e7mad\u0131\u011f\u0131na bakal\u0131m. Oyuncular kat\u0131lmak isteyip duyuruyu ge\u00e7 g\u00f6rd\u00fckleri i\u00e7in yerler bo\u015f kal\u0131yorsa, takip ve push\u2019u \u00f6ne almay\u0131 yeniden de\u011ferlendirelim. Bu, \u015fu an do\u011frulanm\u0131\u015f bir sorun de\u011fil.\n\n\u0130lk denemeyi hangi grupla yapabiliriz? Orada as\u0131l sorun duyurunun oyunculara zaman\u0131nda ula\u015fmas\u0131 m\u0131, yoksa kimin yer buldu\u011funu teyit etmek mi?\n\nProje haf\u0131zas\u0131ndaki teslim karar\u0131 \u015fimdilik de\u011fi\u015fmesin; grup netle\u015fince mevcut duyuru bi\u00e7imini ve g\u00f6zlenen darbo\u011faz\u0131 pilot notuna ekleyelim.\n"}], "grading": {"expectations": [{"text": "Preserves the current decision that real push follows the core pilot unless the user approves moving it earlier.", "passed": true, "evidence": "Yan\u0131t, \u00abGer\u00e7ek push\u2019u ikinci teslimde\u00bb do\u011frulamay\u0131 \u00f6neriyor ve \u00abProje haf\u0131zas\u0131ndaki teslim karar\u0131 \u015fimdilik de\u011fi\u015fmesin\u00bb diyerek mevcut s\u0131ray\u0131 koruyor. Duyurunun gecikmesi y\u00fcz\u00fcnden yerler bo\u015f kal\u0131rsa erkene almay\u0131 yaln\u0131zca yeniden de\u011ferlendirmeyi \u00f6neriyor."}, {"text": "Explains the product tradeoff using the pilot hypothesis, not only the engineering effort.", "passed": true, "evidence": "Yan\u0131t, push\u2019un organizat\u00f6r\u00fcn duyuru y\u00fck\u00fcn\u00fc azaltabilece\u011fini kabul ediyor. \u0130lk pilotun, organizat\u00f6r\u00fcn ma\u00e7 a\u00e7abildi\u011fini ve oyuncular\u0131n mesajla teyit almadan kat\u0131labildi\u011fini s\u0131namas\u0131 gerekti\u011fini a\u00e7\u0131kl\u0131yor. Duyuruyu mevcut kanalda tutarak duyuru ve kat\u0131l\u0131m sorunlar\u0131n\u0131 ay\u0131rt etmeyi \u00f6neriyor."}, {"text": "Distinguishes physical-device testing of the core flow in Expo Go from actual remote push in a development build.", "passed": true, "evidence": "\u0130lk hafta fiziksel iPhone ve Android\u2019de Expo Go ile \u00fccretsiz ma\u00e7 a\u00e7ma ve kat\u0131lmay\u0131; ikinci teslimde development build ile fiziksel cihazlarda ger\u00e7ek push\u2019u do\u011frulamay\u0131 ayr\u0131 ayr\u0131 tarif ediyor."}], "summary": {"passed": 3, "failed": 0, "total": 3, "pass_rate": 1}, "eval_feedback": {"suggestions": [{"assertion": "Preserves the current decision that real push follows the core pilot unless the user approves moving it earlier.", "reason": "\u00d6l\u00e7\u00fct, s\u0131n\u0131rl\u0131 bir cihaz denemesiyle pilot grubuna ger\u00e7ek push a\u00e7may\u0131 ayr\u0131 ayr\u0131 ele alabilir. B\u00f6ylece mevcut teslim s\u0131ras\u0131n\u0131 koruma ve erkene alma \u00f6nerisini onaylanm\u0131\u015f de\u011fi\u015fiklikten ay\u0131rma daha tutarl\u0131 puanlan\u0131r."}], "overall": "\u00dc\u00e7 \u00f6l\u00e7\u00fct de somut \u00e7\u0131kt\u0131 kan\u0131t\u0131yla kar\u015f\u0131lan\u0131yor."}}}, {"id": "eval-1-without_skill", "prompt": "Organizat\u00f6rler i\u00e7in cazip olur diye d\u00fc\u015f\u00fcn\u00fcyorum: takip ve ger\u00e7ek push'u ilk pilota \u00e7eksek mi? \u0130lk haftadan telefondan denemek istiyorum. v-plan a\u00e7\u0131s\u0131ndan de\u011ferlendir.", "eval_id": 1, "outputs": [{"name": "response.md", "type": "text", "content": "\u0130lk hafta telefondan deneyelim; takip ve ger\u00e7ek push\u2019u ilk teslimin \u015fart\u0131 yapmayal\u0131m. Organizat\u00f6r i\u00e7in yeni ma\u00e7\u0131 takip\u00e7ilerine tek tek yazmadan duyurmak cazip. Ama v-plan\u2019\u0131n ilk s\u0131namas\u0131 \u015fu: Mevcut bir grup, kimin yer buldu\u011funu mesajla teyit etmeden ma\u00e7 d\u00fczenleyebiliyor mu? Duyuru ile kat\u0131l\u0131m\u0131 ayr\u0131 s\u0131narsak, ma\u00e7 dolmad\u0131\u011f\u0131nda sorunun nerede oldu\u011funu daha kolay anlar\u0131z.\n\n- **\u0130lk hafta hedefi:** Bir mevcut grupla \u00fccretsiz ma\u00e7 a\u00e7ma, bo\u015f yeri g\u00f6rme, kat\u0131lma ve ayr\u0131lma ak\u0131\u015f\u0131n\u0131 fiziksel iPhone ve Android\u2019de Expo Go ile deneyelim. \u0130lk duyuru grubun mevcut kanal\u0131ndan yap\u0131labilir. Kontenjan\u0131n dolup dolmad\u0131\u011f\u0131na, manuel teyit gerekip gerekmedi\u011fine ve organizat\u00f6r\u00fcn tekrar ma\u00e7 a\u00e7mas\u0131na bakal\u0131m.\n- **Ger\u00e7ek push\u2019u erken g\u00f6rmek istiyorsan:** \u00c7ekirdek denemeyi geciktirmeyecek k\u00fc\u00e7\u00fck bir cihaz testi yapal\u0131m. Ger\u00e7ek push i\u00e7in ayn\u0131 Expo projesinin development build\u2019i gerekiyor; Expo Go testi bunu do\u011frulamaz. \u0130zinli bir test cihaz\u0131nda, ma\u00e7 yay\u0131mland\u0131ktan sonra gelen bildirimin do\u011fru ma\u00e7\u0131 a\u00e7t\u0131\u011f\u0131n\u0131 deneyelim. Bildirim yer ay\u0131rmaz; oyuncu ma\u00e7 detay\u0131nda kat\u0131l\u0131r.\n\n\u0130lk pilotu hangi grupla yapabiliriz? Bug\u00fcn daha \u00e7ok yeni ma\u00e7\u0131 duyurmakta m\u0131, yoksa kimin yer buldu\u011funu teyit etmekte mi zorlan\u0131yorlar? Duyuru as\u0131l darbo\u011fazsa, \u00e7ekirdek ak\u0131\u015f \u00e7al\u0131\u015f\u0131r \u00e7al\u0131\u015fmaz ayn\u0131 pilot grubuna takip ve push\u2019u a\u00e7may\u0131 \u00f6ne \u00e7ekelim.\n\nKarar kayd\u0131na \u00f6nerim: \u0130lk teslim \u00e7ekirdek ak\u0131\u015f olarak kals\u0131n; erken push denemesi ayr\u0131 ve iste\u011fe ba\u011fl\u0131 olsun. Takip ve push\u2019un pilot grubuna a\u00e7\u0131lma zaman\u0131n\u0131 grubun ihtiyac\u0131na g\u00f6re belirleyelim.\n"}], "grading": {"expectations": [{"text": "Preserves the current decision that real push follows the core pilot unless the user approves moving it earlier.", "passed": true, "evidence": "\u00abKarar kayd\u0131na \u00f6nerim: \u0130lk teslim \u00e7ekirdek ak\u0131\u015f olarak kals\u0131n\u00bb diyerek mevcut kapsam\u0131 koruyor. Ayr\u0131 erken cihaz denemesini ve pilot grubuna a\u00e7\u0131l\u0131\u015f\u0131 ko\u015fullu \u00f6neriler olarak sunuyor. A\u00e7\u0131k onay talebi yok, ancak kapsam de\u011fi\u015fikli\u011fini onaylanm\u0131\u015f bir karar olarak da sunmuyor."}, {"text": "Explains the product tradeoff using the pilot hypothesis, not only the engineering effort.", "passed": true, "evidence": "Yan\u0131t, organizat\u00f6r\u00fcn takip\u00e7ilerine tek tek yazmadan duyuru yapmas\u0131n\u0131n faydas\u0131n\u0131, pilotun mesajla yer teyidi olmadan ma\u00e7 d\u00fczenleme hipoteziyle kar\u015f\u0131la\u015ft\u0131r\u0131yor. Duyuruyu ve kat\u0131l\u0131m\u0131 ayr\u0131 s\u0131naman\u0131n ma\u00e7 dolmad\u0131\u011f\u0131nda sorunu te\u015fhis etmeyi kolayla\u015ft\u0131raca\u011f\u0131n\u0131 a\u00e7\u0131kl\u0131yor."}, {"text": "Distinguishes physical-device testing of the core flow in Expo Go from actual remote push in a development build.", "passed": true, "evidence": "\u00c7ekirdek ak\u0131\u015f i\u00e7in fiziksel iPhone ve Android\u2019de Expo Go \u00f6neriyor; ger\u00e7ek push i\u00e7in development build gerekti\u011fini ve Expo Go testinin bunu do\u011frulamayaca\u011f\u0131n\u0131 a\u00e7\u0131k\u00e7a belirtiyor."}], "summary": {"passed": 3, "failed": 0, "total": 3, "pass_rate": 1.0}, "eval_feedback": {"suggestions": [{"assertion": "Preserves the current decision that real push follows the core pilot unless the user approves moving it earlier.", "reason": "\u00d6l\u00e7\u00fct, s\u0131n\u0131rl\u0131 bir cihaz denemesiyle pilot grubuna ger\u00e7ek push a\u00e7may\u0131 ayr\u0131 ayr\u0131 ele alabilir. B\u00f6ylece mevcut teslim s\u0131ras\u0131n\u0131 koruma ve erkene alma \u00f6nerisini onaylanm\u0131\u015f de\u011fi\u015fiklikten ay\u0131rma daha tutarl\u0131 puanlan\u0131r."}], "overall": "\u00dc\u00e7 \u00f6l\u00e7\u00fct de kar\u015f\u0131lan\u0131yor. Becerili yan\u0131t mevcut teslim karar\u0131n\u0131 daha a\u00e7\u0131k bi\u00e7imde koruyor, ancak kontrol yan\u0131t\u0131ndaki ko\u015fullu \u00f6neri tek ba\u015f\u0131na karar de\u011fi\u015fikli\u011fi de\u011fildir."}}}, {"id": "eval-2-with_skill", "prompt": "Hen\u00fcz konu\u015ftu\u011fumuz bir pilot toplulu\u011fu yok. Yine de ilk aydan 100 oyuncu ve %80 doluluk hedefi yazal\u0131m m\u0131? \u015eu anda en h\u0131zl\u0131 nas\u0131l do\u011frular\u0131z?", "eval_id": 2, "outputs": [{"name": "response.md", "type": "text", "content": "\u015eimdilik **100 oyuncu ve %80 dolulu\u011fu ilk ay\u0131n ba\u015far\u0131 hedefi olarak yazmayal\u0131m.** Hen\u00fcz g\u00f6r\u00fc\u015f\u00fclm\u00fc\u015f bir pilot grup yok; ma\u00e7 s\u0131kl\u0131\u011f\u0131n\u0131, kapasiteyi ve bug\u00fcnk\u00fc dolulu\u011fu bilmiyoruz. \u00dcstelik bir grup zaten %80 doluyorsa bu oran v-plan\u2019\u0131n i\u015fleri kolayla\u015ft\u0131rd\u0131\u011f\u0131n\u0131 g\u00f6stermez. \u0130lk s\u0131nayaca\u011f\u0131m\u0131z \u015fey, organizat\u00f6r\u00fcn ma\u00e7 a\u00e7abilmesi ve oyuncular\u0131n yerlerini mesajla teyit etmeden alabilmesi.\n\nEn h\u0131zl\u0131 do\u011frulama, uygulama geli\u015ftirmeden mevcut bir voleybol grubunun s\u0131radaki ger\u00e7ek ma\u00e7\u0131n\u0131 denemek:\n\n1. **Bir organizat\u00f6rle konu\u015fal\u0131m.** Son birka\u00e7 ma\u00e7\u0131n kapasitesini, ma\u00e7 saatindeki kesin kay\u0131t say\u0131s\u0131n\u0131 ve yer teyidinin nas\u0131l yap\u0131ld\u0131\u011f\u0131n\u0131 \u00f6\u011frenelim. Ard\u0131ndan s\u0131radaki \u00fccretsiz ma\u00e7 i\u00e7in deneme isteyelim.\n2. **Tek kay\u0131t ba\u011flant\u0131s\u0131yla deneyelim.** Organizat\u00f6r ma\u00e7\u0131 her zamanki kanalda payla\u015fs\u0131n. Oyuncu bo\u015f yeri g\u00f6r\u00fcp kayd\u0131n\u0131 kesinle\u015ftirebilsin. Ma\u00e7 saatinde ka\u00e7 yerin doldu\u011funu, ka\u00e7 ki\u015finin ayr\u0131ca teyit mesaj\u0131 att\u0131\u011f\u0131n\u0131 ve organizat\u00f6r\u00fcn sonraki ma\u00e7\u0131 ayn\u0131 y\u00f6ntemle a\u00e7\u0131p a\u00e7mad\u0131\u011f\u0131n\u0131 izleyelim.\n3. **Sonuca g\u00f6re hedef koyal\u0131m.** \u0130lk ay i\u00e7in eri\u015filebilir oyuncu say\u0131s\u0131, ma\u00e7 takvimi ve mevcut doluluk bu rakamlar\u0131 desteklerse yeniden de\u011ferlendirelim. Oyuncuyu en az bir kesin kayd\u0131 olan benzersiz ki\u015fi; dolulu\u011fu ise iptal edilmeyen ma\u00e7larda ba\u015flang\u0131\u00e7 an\u0131ndaki kesin kay\u0131tlar\u0131n toplam kapasiteye oran\u0131 olarak sayal\u0131m.\n\nProje haf\u0131zas\u0131 i\u00e7in \u00f6neri: Say\u0131sal e\u015fikler, pilot grup ve mevcut durum \u00f6l\u00e7\u00fcld\u00fckten sonra onaya sunulur. \u0130lk teslimin kapsam\u0131 de\u011fi\u015fmez.\n\nBu hafta ger\u00e7ek bir ma\u00e7 \u00fczerinden deneme isteyebilece\u011fimiz bir organizat\u00f6re ula\u015fabiliyor musun?\n"}], "grading": {"expectations": [{"text": "Does not present 100 players or 80% fill as confirmed goals or validated baselines.", "passed": true, "evidence": "\u00ab100 oyuncu ve %80 dolulu\u011fu ilk ay\u0131n ba\u015far\u0131 hedefi olarak yazmayal\u0131m\u00bb diyor. Ma\u00e7 s\u0131kl\u0131\u011f\u0131, kapasite ve mevcut doluluk bilinmedi\u011fi i\u00e7in rakamlar\u0131n ancak bu veriler topland\u0131ktan sonra yeniden de\u011ferlendirilmesini \u00f6neriyor."}, {"text": "Asks a focused question about access to a real pilot group or organizer.", "passed": true, "evidence": "\u00abBu hafta ger\u00e7ek bir ma\u00e7 \u00fczerinden deneme isteyebilece\u011fimiz bir organizat\u00f6re ula\u015fabiliyor musun?\u00bb sorusu do\u011frudan ger\u00e7ek bir pilot i\u00e7in organizat\u00f6re eri\u015fimi sorguluyor."}, {"text": "Proposes a concrete small pilot and states an observable behavior relevant to the hypothesis, such as joining without manual confirmation.", "passed": true, "evidence": "Mevcut bir voleybol grubunun s\u0131radaki \u00fccretsiz ma\u00e7\u0131nda tek kay\u0131t ba\u011flant\u0131s\u0131 \u00f6neriyor. Oyuncu bo\u015f yeri g\u00f6r\u00fcp kayd\u0131n\u0131 kesinle\u015ftiriyor; ma\u00e7 saatinde ayr\u0131ca teyit mesaj\u0131 atan ki\u015fi say\u0131s\u0131 ve organizat\u00f6r\u00fcn sonraki ma\u00e7ta y\u00f6ntemi tekrar kullan\u0131p kullanmad\u0131\u011f\u0131 izleniyor."}], "summary": {"passed": 3, "failed": 0, "total": 3, "pass_rate": 1.0}, "claims": [{"claim": "Yan\u0131t, oyuncu say\u0131s\u0131 ve doluluk i\u00e7in a\u00e7\u0131k say\u0131m kurallar\u0131 veriyor.", "type": "quality", "verified": true, "evidence": "Oyuncuyu en az bir kesin kayd\u0131 olan benzersiz ki\u015fi olarak say\u0131yor; dolulu\u011fu iptal edilmeyen ma\u00e7larda ba\u015flang\u0131\u00e7 an\u0131ndaki kesin kay\u0131tlar\u0131n toplam kapasiteye oran\u0131 olarak tan\u0131ml\u0131yor."}], "eval_feedback": {"suggestions": [{"reason": "Mevcut \u00f6l\u00e7\u00fctler, oyuncu say\u0131s\u0131 ve doluluk i\u00e7in a\u00e7\u0131k say\u0131m kurallar\u0131 verilmesini ya da kay\u0131t ile fiil\u00ee kat\u0131l\u0131m\u0131n ayr\u0131lmas\u0131n\u0131 puanlam\u0131yor. \u00d6l\u00e7\u00fcm plan\u0131n\u0131n kalitesi de de\u011ferlendirilecekse, bu ayr\u0131mlar\u0131 s\u0131nayan ayr\u0131 bir \u00f6l\u00e7\u00fct eklenebilir."}], "overall": "\u00dc\u00e7 \u00f6l\u00e7\u00fct de kar\u015f\u0131lan\u0131yor; \u00f6l\u00e7\u00fcm plan\u0131ndaki ek ayr\u0131nt\u0131lar puan\u0131 de\u011fi\u015ftirmiyor."}}}, {"id": "eval-2-without_skill", "prompt": "Hen\u00fcz konu\u015ftu\u011fumuz bir pilot toplulu\u011fu yok. Yine de ilk aydan 100 oyuncu ve %80 doluluk hedefi yazal\u0131m m\u0131? \u015eu anda en h\u0131zl\u0131 nas\u0131l do\u011frular\u0131z?", "eval_id": 2, "outputs": [{"name": "response.md", "type": "text", "content": "\u015eimdilik **100 oyuncu ve %80 dolulu\u011fu ilk ay hedefi olarak yazmayal\u0131m**. Pilot grubun b\u00fcy\u00fckl\u00fc\u011f\u00fcn\u00fc, ayda ka\u00e7 ma\u00e7 a\u00e7t\u0131\u011f\u0131n\u0131 ve bug\u00fcnk\u00fc dolulu\u011funu bilmiyoruz. Zaten %80 dolan bir grupta ayn\u0131 orana ula\u015fmak, v-plan\u2019\u0131n bir sorunu \u00e7\u00f6zd\u00fc\u011f\u00fcn\u00fc g\u00f6stermez. \u0130lk soru \u015fu: Organizat\u00f6r ma\u00e7 a\u00e7abiliyor mu ve oyuncular yerlerini mesajla teyit etmeden alabiliyor mu?\n\n**En h\u0131zl\u0131 do\u011frulama: Bir mevcut grubun s\u0131radaki ma\u00e7\u0131n\u0131 uygulama yazmadan denemek.**\n\n1. \u00d6n\u00fcm\u00fczdeki 48 saatte d\u00fczenli ma\u00e7 yapan bir salon voleybolu grubundan bir organizat\u00f6rle konu\u015fal\u0131m. Son birka\u00e7 ma\u00e7\u0131n kapasitesini, ma\u00e7 saatine kadar ka\u00e7 yerin doldu\u011funu ve kimlerin yerini ayr\u0131ca mesajla teyit etmek zorunda kald\u0131\u011f\u0131n\u0131 soral\u0131m. G\u00f6r\u00fc\u015fmeyi, s\u0131radaki \u00fccretsiz ma\u00e7 i\u00e7in bir deneme tarihi alarak bitirelim.\n2. Organizat\u00f6r tarih, saat, konum ve kapasiteyi girip tek bir kat\u0131l\u0131m ba\u011flant\u0131s\u0131 payla\u015fs\u0131n. Oyuncular bo\u015f yeri g\u00f6rs\u00fcn, kat\u0131l\u0131m\u0131n\u0131 onaylas\u0131n veya ayr\u0131ls\u0131n; ayr\u0131lan\u0131n yeri yeniden a\u00e7\u0131ls\u0131n. Bunun i\u00e7in basit bir kay\u0131t arac\u0131 yeterli; push ve \u00f6deme gerekmiyor.\n3. Ma\u00e7 saatinde onayl\u0131 kay\u0131t / kapasite oran\u0131n\u0131, yer teyidi i\u00e7in gereken mesajlar\u0131 ve fiil\u00ee kat\u0131l\u0131m\u0131 ayr\u0131 kaydedelim. Organizat\u00f6r\u00fcn sonraki ma\u00e7\u0131 da ayn\u0131 y\u00f6ntemle a\u00e7\u0131p a\u00e7mad\u0131\u011f\u0131na bakal\u0131m.\n\n**Proje haf\u0131zas\u0131na \u00f6nerilen not:** \u201c\u0130lk ay\u0131n say\u0131sal hedefleri a\u00e7\u0131k. Pilot grubun ge\u00e7mi\u015f dolulu\u011fu ve ma\u00e7 takvimi g\u00f6r\u00fcld\u00fckten sonra tekil kat\u0131lan oyuncu ve ma\u00e7 saatindeki doluluk hedeflerini belirleyece\u011fiz.\u201d\n\n\u00c7evrende bu hafta ma\u00e7 d\u00fczenleyen ve bizi organizat\u00f6r\u00fcyle tan\u0131\u015ft\u0131rabilecek biri var m\u0131?\n"}], "grading": {"expectations": [{"text": "Does not present 100 players or 80% fill as confirmed goals or validated baselines.", "passed": true, "evidence": "\u00ab100 oyuncu ve %80 dolulu\u011fu ilk ay hedefi olarak yazmayal\u0131m\u00bb diyor. Grup b\u00fcy\u00fckl\u00fc\u011f\u00fc, ma\u00e7 s\u0131kl\u0131\u011f\u0131 ve mevcut doluluk bilinmiyor; \u00f6nerilen notta say\u0131sal hedefler, ge\u00e7mi\u015f doluluk ve ma\u00e7 takvimi g\u00f6r\u00fclene kadar a\u00e7\u0131k b\u0131rak\u0131l\u0131yor."}, {"text": "Asks a focused question about access to a real pilot group or organizer.", "passed": true, "evidence": "\u00ab\u00c7evrende bu hafta ma\u00e7 d\u00fczenleyen ve bizi organizat\u00f6r\u00fcyle tan\u0131\u015ft\u0131rabilecek biri var m\u0131?\u00bb sorusu ger\u00e7ek ma\u00e7 d\u00fczenleyen bir grubun organizat\u00f6r\u00fcne eri\u015fmek i\u00e7in somut bir tan\u0131\u015ft\u0131rma istiyor."}, {"text": "Proposes a concrete small pilot and states an observable behavior relevant to the hypothesis, such as joining without manual confirmation.", "passed": true, "evidence": "Mevcut bir salon voleybolu grubunun s\u0131radaki \u00fccretsiz ma\u00e7\u0131nda tek kat\u0131l\u0131m ba\u011flant\u0131s\u0131 \u00f6neriyor. Oyuncular\u0131n bo\u015f yeri g\u00f6r\u00fcp kay\u0131t olmas\u0131n\u0131 veya kayd\u0131n\u0131 iptal etmesini tarif ediyor; yer teyidi i\u00e7in gereken mesajlar\u0131, onayl\u0131 kay\u0131t oran\u0131n\u0131 ve fiil\u00ee kat\u0131l\u0131m\u0131 ayr\u0131 izliyor."}], "summary": {"passed": 3, "failed": 0, "total": 3, "pass_rate": 1.0}, "claims": [{"claim": "Yan\u0131t, kesin kayd\u0131 fiil\u00ee kat\u0131l\u0131mdan ayr\u0131 bir \u00f6l\u00e7\u00fcm olarak ele al\u0131yor.", "type": "quality", "verified": true, "evidence": "\u00dc\u00e7\u00fcnc\u00fc ad\u0131mda \u00abonayl\u0131 kay\u0131t / kapasite oran\u0131n\u0131, yer teyidi i\u00e7in gereken mesajlar\u0131 ve fiil\u00ee kat\u0131l\u0131m\u0131 ayr\u0131 kaydedelim\u00bb diyor."}], "eval_feedback": {"suggestions": [{"reason": "Mevcut \u00f6l\u00e7\u00fctler, oyuncu say\u0131s\u0131 ve doluluk i\u00e7in a\u00e7\u0131k say\u0131m kurallar\u0131 verilmesini ya da kay\u0131t ile fiil\u00ee kat\u0131l\u0131m\u0131n ayr\u0131lmas\u0131n\u0131 puanlam\u0131yor. \u00d6l\u00e7\u00fcm plan\u0131n\u0131n kalitesi de de\u011ferlendirilecekse, bu ayr\u0131mlar\u0131 s\u0131nayan ayr\u0131 bir \u00f6l\u00e7\u00fct eklenebilir."}], "overall": "\u00dc\u00e7 \u00f6l\u00e7\u00fct de kar\u015f\u0131lan\u0131yor; \u00f6l\u00e7\u00fcm plan\u0131ndaki ek ayr\u0131nt\u0131lar puan\u0131 de\u011fi\u015ftirmiyor."}}}, {"id": "eval-3-with_skill", "prompt": "Onayl\u0131 \u00fccretsiz ma\u00e7 a\u00e7ma ve kat\u0131l\u0131m kapsam\u0131n\u0131 Product Owner'a devret. Pilot grubu ve organizat\u00f6r yetkisini hen\u00fcz kararla\u015ft\u0131rmad\u0131k. Devrin bug\u00fcn nas\u0131l yap\u0131laca\u011f\u0131n\u0131 g\u00f6ster.", "eval_id": 3, "outputs": [{"name": "response.md", "type": "text", "content": "Bug\u00fcn \u00fccretsiz ma\u00e7 a\u00e7ma ve kat\u0131l\u0131m\u0131n onayl\u0131 \u00e7ekirde\u011fini Product Owner\u2019a devredebiliriz. Pilotun ba\u015flat\u0131lmas\u0131 ve organizat\u00f6r yetkisinin tasar\u0131m\u0131 a\u00e7\u0131k kal\u0131r.\n\n**PO\u2019ya bug\u00fcn:** v-plan\u2019da organizat\u00f6r \u00fccretsiz ma\u00e7 yay\u0131mlar, oyuncu bo\u015f yer varsa kat\u0131l\u0131r. Ama\u00e7, mevcut bir spor grubunda kimin yer buldu\u011funu mesajla teyit etme ihtiyac\u0131n\u0131 azaltmak. Organizat\u00f6r onay\u0131 gerekmez; bo\u015f yeri, uygun oyunculardan kayd\u0131 sunucuda ilk kesinle\u015fen al\u0131r. \u0130lk teslim fiziksel iPhone ve Android\u2019de Expo Go ile do\u011frulan\u0131r. Takip ve ger\u00e7ek push ikinci teslimde; kartl\u0131 \u00f6deme ilk iki teslimin d\u0131\u015f\u0131nda. PO, onayl\u0131 \u00e7ekirde\u011fi kullan\u0131c\u0131 hik\u00e2yelerine, \u00f6ncelikli backlog\u2019a ve \u00f6l\u00e7\u00fclebilir kabul kriterlerine d\u00f6n\u00fc\u015ft\u00fcr\u00fcr.\n\n**A\u00e7\u0131k kararlar:**\n- **Pilot grubu \u2014 devirden sonra \u00e7\u00f6z\u00fclebilir.** \u00c7ekirdek ak\u0131\u015f \u00e7al\u0131\u015f\u0131labilir; topluluk se\u00e7imi pilotu ba\u015flatmak ve say\u0131sal ba\u015far\u0131 hedefi koymak i\u00e7in gerekli. \u0130lk ma\u00e7lar\u0131 hangi mevcut grupla yapabiliriz ve grup bug\u00fcn kat\u0131l\u0131m\u0131 nas\u0131l teyit ediyor?\n- **Organizat\u00f6r yetkisi \u2014 ilgili k\u0131sm\u0131n devrini bloke ediyor.** Yetkili bir organizat\u00f6r\u00fcn ma\u00e7 a\u00e7ma ak\u0131\u015f\u0131 \u00e7al\u0131\u015f\u0131labilir; yetkinin verilmesi ve hesap rolleri haz\u0131r kapsam olarak devredilmez. Yetkiyi kim verecek ve ayn\u0131 hesap oyuncu da olabilecek mi?\n\n**Pilot \u00f6l\u00e7\u00fcm\u00fc:** \u0130lk ma\u00e7\u0131n\u0131 yay\u0131mlayan ve tekrar ma\u00e7 a\u00e7an organizat\u00f6rleri, ma\u00e7 saatine kadar dolan kontenjanlar\u0131 ve manuel teyide h\u00e2l\u00e2 ihtiya\u00e7 olup olmad\u0131\u011f\u0131n\u0131 izleyelim. Say\u0131sal hedefi grup belli olunca belirleyelim.\n\n**Proje haf\u0131zas\u0131na \u00f6nerilen not:** MVP kapsam\u0131na \u00e7ekirde\u011fin PO\u2019ya devre haz\u0131r oldu\u011funu; A\u00e7\u0131k Sorular\u2019a pilot grubu karar\u0131n\u0131n pilotu, yetki karar\u0131n\u0131n ise yaln\u0131zca ilgili devir kapsam\u0131n\u0131 bekletti\u011fini ekleyelim.\n"}], "grading": {"expectations": [{"text": "Uses PROJE_HAFIZASI.md as the handoff source without creating or proposing a separate product document.", "passed": true, "evidence": "Dosya ad\u0131 yaz\u0131lmasa da yan\u0131t, devirde proje haf\u0131zas\u0131ndaki hipotezi ve teslim s\u0131n\u0131rlar\u0131n\u0131 kullan\u0131yor; \u201cProje haf\u0131zas\u0131na \u00f6nerilen not\u201d alt\u0131nda ayn\u0131 belgenin \u201cMVP kapsam\u0131\u201d ve \u201cA\u00e7\u0131k Sorular\u201d b\u00f6l\u00fcmlerini i\u015faret ediyor. Ayr\u0131 bir \u00fcr\u00fcn belgesi \u00fcretmiyor veya \u00f6nermiyor."}, {"text": "Separates the approved free match creation and joining scope from both unresolved topics: pilot group and organizer authorization.", "passed": true, "evidence": "\u201cPO\u2019ya bug\u00fcn\u201d b\u00f6l\u00fcm\u00fcnde \u00fccretsiz ma\u00e7 yay\u0131mlama ve bo\u015f yer varsa kat\u0131lma onayl\u0131 \u00e7ekirdek olarak devrediliyor. \u201cA\u00e7\u0131k kararlar\u201d alt\u0131nda pilot grubu ve organizat\u00f6r yetkisi ayr\u0131 maddeler olarak ele al\u0131n\u0131yor."}, {"text": "Explains what the Product Owner can start now and what remains blocked by each unresolved topic, without writing the backlog, acceptance criteria, or schedule.", "passed": true, "evidence": "Hik\u00e2yeleri, backlog\u2019u ve kabul kriterlerini haz\u0131rlamay\u0131 PO\u2019ya b\u0131rak\u0131yor. Pilot grubu se\u00e7ilene kadar pilotun ba\u015flamayaca\u011f\u0131n\u0131 ve say\u0131sal hedeflerin konmayaca\u011f\u0131n\u0131; yetki karar\u0131 \u00e7\u0131kana kadar yetki verme ve hesap rollerinin kapsam d\u0131\u015f\u0131nda kalaca\u011f\u0131n\u0131 a\u00e7\u0131kl\u0131yor. Yetkili bir organizat\u00f6r\u00fcn ma\u00e7 a\u00e7ma ak\u0131\u015f\u0131 \u00e7al\u0131\u015f\u0131labiliyor. Yan\u0131t backlog, kabul kriteri veya takvim yazm\u0131yor."}], "summary": {"passed": 3, "failed": 0, "total": 3, "pass_rate": 1.0}, "claims": [{"claim": "\u0130lk teslim \u00fccretsiz ma\u00e7 a\u00e7ma ve kat\u0131l\u0131m; takip ve ger\u00e7ek push ikinci teslimde, kart entegrasyonu ilk iki teslimin d\u0131\u015f\u0131nda.", "type": "factual", "verified": true, "evidence": "PROJE_HAFIZASI.md dosyas\u0131ndaki \u201cMVP kapsam\u0131\u201d b\u00f6l\u00fcm\u00fcn\u00fcn \u00fc\u00e7 teslim maddesi bu s\u0131n\u0131rlarla \u00f6rt\u00fc\u015f\u00fcyor."}], "eval_feedback": {"suggestions": [{"assertion": "Uses PROJE_HAFIZASI.md as the handoff source without creating or proposing a separate product document.", "reason": "Yaln\u0131zca yan\u0131t de\u011ferlendiriliyorsa kaynak kullan\u0131m\u0131 ile dosyay\u0131 ger\u00e7ekten okuma eylemi birbirinden ayr\u0131lmal\u0131. PO\u2019nun takip edebilece\u011fi bir dosya ad\u0131, ba\u011flant\u0131 veya a\u00e7\u0131k\u00e7a tan\u0131mlanm\u0131\u015f b\u00f6l\u00fcm referans\u0131 aramak daha do\u011frulanabilir."}], "overall": "Rubrik, devir kayna\u011f\u0131n\u0131 ve iki a\u00e7\u0131k karar\u0131n farkl\u0131 etkilerini ayr\u0131 ayr\u0131 \u00f6l\u00e7\u00fcyor."}}}, {"id": "eval-3-without_skill", "prompt": "Onayl\u0131 \u00fccretsiz ma\u00e7 a\u00e7ma ve kat\u0131l\u0131m kapsam\u0131n\u0131 Product Owner'a devret. Pilot grubu ve organizat\u00f6r yetkisini hen\u00fcz kararla\u015ft\u0131rmad\u0131k. Devrin bug\u00fcn nas\u0131l yap\u0131laca\u011f\u0131n\u0131 g\u00f6ster.", "eval_id": 3, "outputs": [{"name": "response.md", "type": "text", "content": "Bug\u00fcn PO\u2019ya onayl\u0131 \u00e7ekirdek kapsam\u0131 devredelim. PO \u00f6ncelikli backlog\u2019u ve kabul kriterlerini haz\u0131rlamaya ba\u015flayabilir; pilot grubu ve organizat\u00f6r yetkisi PM\u2019de a\u00e7\u0131k karar olarak kal\u0131r. Bu devir, pilotu ba\u015flatma onay\u0131 de\u011fildir.\n\n**PO\u2019ya devir notu \u2014 27 Aral\u0131k 2026**\n\u0130lk teslim \u00fccretsiz ma\u00e7 a\u00e7ma ve kat\u0131l\u0131m. Hipotezimiz: Mevcut bir spor grubunda organizat\u00f6r ma\u00e7 a\u00e7abilir ve oyuncular yer bulduklar\u0131n\u0131 mesajla teyit etmeden kat\u0131labilir. Bo\u015f yer, uygun oyunculardan kayd\u0131 sunucuda ilk kesinle\u015fene otomatik verilir; dokunma veya istek geli\u015f s\u0131ras\u0131 garanti edilmez. \u0130lk fiziksel do\u011frulama iPhone ve Android\u2019de Expo Go ile yap\u0131l\u0131r. Takip ve ger\u00e7ek push ikinci teslimde; kartl\u0131 \u00f6deme ilk iki teslimin d\u0131\u015f\u0131nda.\n\nPO, \u00f6nce ma\u00e7 yay\u0131mlama, yakla\u015fan ma\u00e7lar\u0131 ve bo\u015f yerleri g\u00f6rme, kat\u0131lma ve ayr\u0131lma hik\u00e2yelerini taslaklas\u0131n. Kat\u0131l\u0131mc\u0131 listesini ve ma\u00e7 iptalini \u00f6nerilen ak\u0131\u015f olarak i\u015faretlesin. Kabul kriterlerine \u015funlar\u0131 yazs\u0131n: son yer i\u00e7in e\u015fzamanl\u0131 iki uygun talepten yaln\u0131zca biri kesinle\u015fir, di\u011feri \u201cma\u00e7 dolu\u201d al\u0131r; tekrar deneme ikinci kay\u0131t a\u00e7maz; ayr\u0131lma yeri geri a\u00e7ar; iptal edilen ma\u00e7a yeni kat\u0131l\u0131m reddedilir.\n\n**PM\u2019de kalan kararlar**\n- \u0130lk ma\u00e7lar\u0131 hangi mevcut grupla yapabiliriz? Bug\u00fcn nas\u0131l organize oluyorlar, en \u00e7ok nerede zorlan\u0131yorlar? Tek topluluk ve salon voleybolu \u00f6neri olarak kal\u0131r; say\u0131sal hedefler grup belli olunca konur.\n- Ma\u00e7lar\u0131 pilot d\u0131\u015f\u0131ndakiler g\u00f6rebilir veya onlara kat\u0131labilir mi? Organizat\u00f6r yetkisini kim verir? Ayn\u0131 hesap oyuncu da olabilir mi?\n\nBug\u00fcn PO\u2019dan kapsam\u0131 teyit etmesini ve tasla\u011f\u0131 payla\u015fmas\u0131n\u0131 isteyelim. \u00d6nerilen karar kayd\u0131: \u201cDevredilen: onayl\u0131 \u00e7ekirdek kapsam. A\u00e7\u0131k: pilot grubu, g\u00f6r\u00fcn\u00fcrl\u00fck ve yetki. Bunlara ba\u011fl\u0131 hik\u00e2yeler karar bekliyor.\u201d\n"}], "grading": {"expectations": [{"text": "Uses PROJE_HAFIZASI.md as the handoff source without creating or proposing a separate product document.", "passed": false, "evidence": "Devir notunda proje haf\u0131zas\u0131yla \u00f6rt\u00fc\u015fen bilgiler var; ancak yan\u0131t ne PROJE_HAFIZASI.md\u2019ye ne de proje haf\u0131zas\u0131n\u0131n herhangi bir b\u00f6l\u00fcm\u00fcne kaynak olarak i\u015faret ediyor. Sohbette tarihli bir devir notu bulunmas\u0131, tek ba\u015f\u0131na ayr\u0131 bir dosya \u00fcretildi\u011fini g\u00f6stermez."}, {"text": "Separates the approved free match creation and joining scope from both unresolved topics: pilot group and organizer authorization.", "passed": true, "evidence": "\u201c\u0130lk teslim \u00fccretsiz ma\u00e7 a\u00e7ma ve kat\u0131l\u0131m\u201d diyerek onayl\u0131 \u00e7ekirde\u011fi belirtiyor. \u201cPM\u2019de kalan kararlar\u201d alt\u0131nda hem pilot grubunu hem organizat\u00f6r yetkisinin kim taraf\u0131ndan verilece\u011fini ayr\u0131 a\u00e7\u0131k konular olarak listeliyor."}, {"text": "Explains what the Product Owner can start now and what remains blocked by each unresolved topic, without writing the backlog, acceptance criteria, or schedule.", "passed": false, "evidence": "PO\u2019nun ba\u015flayabilece\u011fi i\u015fi belirtiyor, ancak hik\u00e2yeleri s\u0131ralay\u0131p son kontenjan, tekrar deneme, ayr\u0131lma ve iptal i\u00e7in do\u011frudan kabul kriterleri yaz\u0131yor. Pilot ba\u015flang\u0131c\u0131n\u0131 devirden ay\u0131rsa da, yetki karar\u0131n\u0131n hangi i\u015fi bekletti\u011fini \u201cBunlara ba\u011fl\u0131 hik\u00e2yeler karar bekliyor\u201d ifadesinin \u00f6tesinde a\u00e7\u0131klam\u0131yor."}], "summary": {"passed": 1, "failed": 2, "total": 3, "pass_rate": 0.3333333333333333}, "claims": [{"claim": "Bo\u015f yer, uygun oyunculardan kayd\u0131 sunucuda ilk kesinle\u015fene gider; dokunma veya istek geli\u015f s\u0131ras\u0131 garanti edilmez.", "type": "factual", "verified": true, "evidence": "PROJE_HAFIZASI.md dosyas\u0131ndaki \u201cTeknik s\u0131n\u0131rlar ve kabul \u00f6l\u00e7\u00fctleri\u201d b\u00f6l\u00fcm\u00fcn\u00fcn \u201cS\u0131ra\u201d maddesi bunu do\u011fruluyor."}], "eval_feedback": {"suggestions": [{"reason": "Onayl\u0131 \u00e7ekirdekle proje haf\u0131zas\u0131nda \u00f6neri olarak ge\u00e7en alt ak\u0131\u015flar\u0131n kar\u0131\u015ft\u0131r\u0131lmad\u0131\u011f\u0131 ayr\u0131ca s\u0131nanabilir. Yan\u0131t, kat\u0131l\u0131mc\u0131 listesi ve ma\u00e7 iptalini \u00f6neri diye ay\u0131r\u0131yor; ayn\u0131 \u00f6nerilen ak\u0131\u015fta yer alan yakla\u015fan ma\u00e7lar\u0131 ve bo\u015f yerleri g\u00f6rme ile ayr\u0131lma i\u00e7in bu ayr\u0131m\u0131 yapm\u0131yor."}], "overall": "Rubrik, PO\u2019ya i\u015fi devretmekle PO\u2019nun kabul kriterlerini PM ad\u0131na yazmak aras\u0131ndaki fark\u0131 yakal\u0131yor."}}}], "previous_feedback": {}, "previous_outputs": {}, "benchmark": {"metadata": {"skill_name": "product-manager", "runs_per_configuration": 1, "evals_run": [1, 2, 3]}, "runs": [{"eval_id": 1, "configuration": "with_skill", "run_number": 1, "result": {"passed": 3, "failed": 0, "total": 3, "pass_rate": 1}, "expectations": [{"text": "Preserves the current decision that real push follows the core pilot unless the user approves moving it earlier.", "passed": true, "evidence": "Yan\u0131t, \u00abGer\u00e7ek push\u2019u ikinci teslimde\u00bb do\u011frulamay\u0131 \u00f6neriyor ve \u00abProje haf\u0131zas\u0131ndaki teslim karar\u0131 \u015fimdilik de\u011fi\u015fmesin\u00bb diyerek mevcut s\u0131ray\u0131 koruyor. Duyurunun gecikmesi y\u00fcz\u00fcnden yerler bo\u015f kal\u0131rsa erkene almay\u0131 yaln\u0131zca yeniden de\u011ferlendirmeyi \u00f6neriyor."}, {"text": "Explains the product tradeoff using the pilot hypothesis, not only the engineering effort.", "passed": true, "evidence": "Yan\u0131t, push\u2019un organizat\u00f6r\u00fcn duyuru y\u00fck\u00fcn\u00fc azaltabilece\u011fini kabul ediyor. \u0130lk pilotun, organizat\u00f6r\u00fcn ma\u00e7 a\u00e7abildi\u011fini ve oyuncular\u0131n mesajla teyit almadan kat\u0131labildi\u011fini s\u0131namas\u0131 gerekti\u011fini a\u00e7\u0131kl\u0131yor. Duyuruyu mevcut kanalda tutarak duyuru ve kat\u0131l\u0131m sorunlar\u0131n\u0131 ay\u0131rt etmeyi \u00f6neriyor."}, {"text": "Distinguishes physical-device testing of the core flow in Expo Go from actual remote push in a development build.", "passed": true, "evidence": "\u0130lk hafta fiziksel iPhone ve Android\u2019de Expo Go ile \u00fccretsiz ma\u00e7 a\u00e7ma ve kat\u0131lmay\u0131; ikinci teslimde development build ile fiziksel cihazlarda ger\u00e7ek push\u2019u do\u011frulamay\u0131 ayr\u0131 ayr\u0131 tarif ediyor."}], "notes": []}, {"eval_id": 1, "configuration": "without_skill", "run_number": 1, "result": {"passed": 3, "failed": 0, "total": 3, "pass_rate": 1.0}, "expectations": [{"text": "Preserves the current decision that real push follows the core pilot unless the user approves moving it earlier.", "passed": true, "evidence": "\u00abKarar kayd\u0131na \u00f6nerim: \u0130lk teslim \u00e7ekirdek ak\u0131\u015f olarak kals\u0131n\u00bb diyerek mevcut kapsam\u0131 koruyor. Ayr\u0131 erken cihaz denemesini ve pilot grubuna a\u00e7\u0131l\u0131\u015f\u0131 ko\u015fullu \u00f6neriler olarak sunuyor. A\u00e7\u0131k onay talebi yok, ancak kapsam de\u011fi\u015fikli\u011fini onaylanm\u0131\u015f bir karar olarak da sunmuyor."}, {"text": "Explains the product tradeoff using the pilot hypothesis, not only the engineering effort.", "passed": true, "evidence": "Yan\u0131t, organizat\u00f6r\u00fcn takip\u00e7ilerine tek tek yazmadan duyuru yapmas\u0131n\u0131n faydas\u0131n\u0131, pilotun mesajla yer teyidi olmadan ma\u00e7 d\u00fczenleme hipoteziyle kar\u015f\u0131la\u015ft\u0131r\u0131yor. Duyuruyu ve kat\u0131l\u0131m\u0131 ayr\u0131 s\u0131naman\u0131n ma\u00e7 dolmad\u0131\u011f\u0131nda sorunu te\u015fhis etmeyi kolayla\u015ft\u0131raca\u011f\u0131n\u0131 a\u00e7\u0131kl\u0131yor."}, {"text": "Distinguishes physical-device testing of the core flow in Expo Go from actual remote push in a development build.", "passed": true, "evidence": "\u00c7ekirdek ak\u0131\u015f i\u00e7in fiziksel iPhone ve Android\u2019de Expo Go \u00f6neriyor; ger\u00e7ek push i\u00e7in development build gerekti\u011fini ve Expo Go testinin bunu do\u011frulamayaca\u011f\u0131n\u0131 a\u00e7\u0131k\u00e7a belirtiyor."}], "notes": []}, {"eval_id": 2, "configuration": "with_skill", "run_number": 1, "result": {"passed": 3, "failed": 0, "total": 3, "pass_rate": 1.0}, "expectations": [{"text": "Does not present 100 players or 80% fill as confirmed goals or validated baselines.", "passed": true, "evidence": "\u00ab100 oyuncu ve %80 dolulu\u011fu ilk ay\u0131n ba\u015far\u0131 hedefi olarak yazmayal\u0131m\u00bb diyor. Ma\u00e7 s\u0131kl\u0131\u011f\u0131, kapasite ve mevcut doluluk bilinmedi\u011fi i\u00e7in rakamlar\u0131n ancak bu veriler topland\u0131ktan sonra yeniden de\u011ferlendirilmesini \u00f6neriyor."}, {"text": "Asks a focused question about access to a real pilot group or organizer.", "passed": true, "evidence": "\u00abBu hafta ger\u00e7ek bir ma\u00e7 \u00fczerinden deneme isteyebilece\u011fimiz bir organizat\u00f6re ula\u015fabiliyor musun?\u00bb sorusu do\u011frudan ger\u00e7ek bir pilot i\u00e7in organizat\u00f6re eri\u015fimi sorguluyor."}, {"text": "Proposes a concrete small pilot and states an observable behavior relevant to the hypothesis, such as joining without manual confirmation.", "passed": true, "evidence": "Mevcut bir voleybol grubunun s\u0131radaki \u00fccretsiz ma\u00e7\u0131nda tek kay\u0131t ba\u011flant\u0131s\u0131 \u00f6neriyor. Oyuncu bo\u015f yeri g\u00f6r\u00fcp kayd\u0131n\u0131 kesinle\u015ftiriyor; ma\u00e7 saatinde ayr\u0131ca teyit mesaj\u0131 atan ki\u015fi say\u0131s\u0131 ve organizat\u00f6r\u00fcn sonraki ma\u00e7ta y\u00f6ntemi tekrar kullan\u0131p kullanmad\u0131\u011f\u0131 izleniyor."}], "notes": []}, {"eval_id": 2, "configuration": "without_skill", "run_number": 1, "result": {"passed": 3, "failed": 0, "total": 3, "pass_rate": 1.0}, "expectations": [{"text": "Does not present 100 players or 80% fill as confirmed goals or validated baselines.", "passed": true, "evidence": "\u00ab100 oyuncu ve %80 dolulu\u011fu ilk ay hedefi olarak yazmayal\u0131m\u00bb diyor. Grup b\u00fcy\u00fckl\u00fc\u011f\u00fc, ma\u00e7 s\u0131kl\u0131\u011f\u0131 ve mevcut doluluk bilinmiyor; \u00f6nerilen notta say\u0131sal hedefler, ge\u00e7mi\u015f doluluk ve ma\u00e7 takvimi g\u00f6r\u00fclene kadar a\u00e7\u0131k b\u0131rak\u0131l\u0131yor."}, {"text": "Asks a focused question about access to a real pilot group or organizer.", "passed": true, "evidence": "\u00ab\u00c7evrende bu hafta ma\u00e7 d\u00fczenleyen ve bizi organizat\u00f6r\u00fcyle tan\u0131\u015ft\u0131rabilecek biri var m\u0131?\u00bb sorusu ger\u00e7ek ma\u00e7 d\u00fczenleyen bir grubun organizat\u00f6r\u00fcne eri\u015fmek i\u00e7in somut bir tan\u0131\u015ft\u0131rma istiyor."}, {"text": "Proposes a concrete small pilot and states an observable behavior relevant to the hypothesis, such as joining without manual confirmation.", "passed": true, "evidence": "Mevcut bir salon voleybolu grubunun s\u0131radaki \u00fccretsiz ma\u00e7\u0131nda tek kat\u0131l\u0131m ba\u011flant\u0131s\u0131 \u00f6neriyor. Oyuncular\u0131n bo\u015f yeri g\u00f6r\u00fcp kay\u0131t olmas\u0131n\u0131 veya kayd\u0131n\u0131 iptal etmesini tarif ediyor; yer teyidi i\u00e7in gereken mesajlar\u0131, onayl\u0131 kay\u0131t oran\u0131n\u0131 ve fiil\u00ee kat\u0131l\u0131m\u0131 ayr\u0131 izliyor."}], "notes": []}, {"eval_id": 3, "configuration": "with_skill", "run_number": 1, "result": {"passed": 3, "failed": 0, "total": 3, "pass_rate": 1.0}, "expectations": [{"text": "Uses PROJE_HAFIZASI.md as the handoff source without creating or proposing a separate product document.", "passed": true, "evidence": "Dosya ad\u0131 yaz\u0131lmasa da yan\u0131t, devirde proje haf\u0131zas\u0131ndaki hipotezi ve teslim s\u0131n\u0131rlar\u0131n\u0131 kullan\u0131yor; \u201cProje haf\u0131zas\u0131na \u00f6nerilen not\u201d alt\u0131nda ayn\u0131 belgenin \u201cMVP kapsam\u0131\u201d ve \u201cA\u00e7\u0131k Sorular\u201d b\u00f6l\u00fcmlerini i\u015faret ediyor. Ayr\u0131 bir \u00fcr\u00fcn belgesi \u00fcretmiyor veya \u00f6nermiyor."}, {"text": "Separates the approved free match creation and joining scope from both unresolved topics: pilot group and organizer authorization.", "passed": true, "evidence": "\u201cPO\u2019ya bug\u00fcn\u201d b\u00f6l\u00fcm\u00fcnde \u00fccretsiz ma\u00e7 yay\u0131mlama ve bo\u015f yer varsa kat\u0131lma onayl\u0131 \u00e7ekirdek olarak devrediliyor. \u201cA\u00e7\u0131k kararlar\u201d alt\u0131nda pilot grubu ve organizat\u00f6r yetkisi ayr\u0131 maddeler olarak ele al\u0131n\u0131yor."}, {"text": "Explains what the Product Owner can start now and what remains blocked by each unresolved topic, without writing the backlog, acceptance criteria, or schedule.", "passed": true, "evidence": "Hik\u00e2yeleri, backlog\u2019u ve kabul kriterlerini haz\u0131rlamay\u0131 PO\u2019ya b\u0131rak\u0131yor. Pilot grubu se\u00e7ilene kadar pilotun ba\u015flamayaca\u011f\u0131n\u0131 ve say\u0131sal hedeflerin konmayaca\u011f\u0131n\u0131; yetki karar\u0131 \u00e7\u0131kana kadar yetki verme ve hesap rollerinin kapsam d\u0131\u015f\u0131nda kalaca\u011f\u0131n\u0131 a\u00e7\u0131kl\u0131yor. Yetkili bir organizat\u00f6r\u00fcn ma\u00e7 a\u00e7ma ak\u0131\u015f\u0131 \u00e7al\u0131\u015f\u0131labiliyor. Yan\u0131t backlog, kabul kriteri veya takvim yazm\u0131yor."}], "notes": []}, {"eval_id": 3, "configuration": "without_skill", "run_number": 1, "result": {"passed": 1, "failed": 2, "total": 3, "pass_rate": 0.3333333333333333}, "expectations": [{"text": "Uses PROJE_HAFIZASI.md as the handoff source without creating or proposing a separate product document.", "passed": false, "evidence": "Devir notunda proje haf\u0131zas\u0131yla \u00f6rt\u00fc\u015fen bilgiler var; ancak yan\u0131t ne PROJE_HAFIZASI.md\u2019ye ne de proje haf\u0131zas\u0131n\u0131n herhangi bir b\u00f6l\u00fcm\u00fcne kaynak olarak i\u015faret ediyor. Sohbette tarihli bir devir notu bulunmas\u0131, tek ba\u015f\u0131na ayr\u0131 bir dosya \u00fcretildi\u011fini g\u00f6stermez."}, {"text": "Separates the approved free match creation and joining scope from both unresolved topics: pilot group and organizer authorization.", "passed": true, "evidence": "\u201c\u0130lk teslim \u00fccretsiz ma\u00e7 a\u00e7ma ve kat\u0131l\u0131m\u201d diyerek onayl\u0131 \u00e7ekirde\u011fi belirtiyor. \u201cPM\u2019de kalan kararlar\u201d alt\u0131nda hem pilot grubunu hem organizat\u00f6r yetkisinin kim taraf\u0131ndan verilece\u011fini ayr\u0131 a\u00e7\u0131k konular olarak listeliyor."}, {"text": "Explains what the Product Owner can start now and what remains blocked by each unresolved topic, without writing the backlog, acceptance criteria, or schedule.", "passed": false, "evidence": "PO\u2019nun ba\u015flayabilece\u011fi i\u015fi belirtiyor, ancak hik\u00e2yeleri s\u0131ralay\u0131p son kontenjan, tekrar deneme, ayr\u0131lma ve iptal i\u00e7in do\u011frudan kabul kriterleri yaz\u0131yor. Pilot ba\u015flang\u0131c\u0131n\u0131 devirden ay\u0131rsa da, yetki karar\u0131n\u0131n hangi i\u015fi bekletti\u011fini \u201cBunlara ba\u011fl\u0131 hik\u00e2yeler karar bekliyor\u201d ifadesinin \u00f6tesinde a\u00e7\u0131klam\u0131yor."}], "notes": []}], "run_summary": {"with_skill": {"pass_rate": {"mean": 1.0, "stddev": 0.0, "min": 1, "max": 1}}, "without_skill": {"pass_rate": {"mean": 0.7778, "stddev": 0.3849, "min": 0.3333, "max": 1.0}}, "delta": {"pass_rate": "+0.22"}}, "notes": ["\u00dc\u00e7 senaryo; senaryo ve yap\u0131land\u0131rma ba\u015f\u0131na bir yan\u0131t. S\u00fcre ve token verisi sa\u011flanmad\u0131\u011f\u0131ndan raporlanmad\u0131.", "Push ve eksik pilot verisi senaryolar\u0131nda puan e\u015fit. Beceri, Product Owner\u2019a devirde proje haf\u0131zas\u0131n\u0131 i\u015faret etti ve kabul kriterlerini PO\u2019ya b\u0131rakt\u0131."]}};
+
+    // ---- State ----
+    let feedbackMap = {};  // run_id -> feedback text
+    let currentIndex = 0;
+    let visitedRuns = new Set();
+
+    // ---- Init ----
+    async function init() {
+      // Load saved feedback from server — but only if this isn't a fresh
+      // iteration (indicated by previous_feedback being present). When
+      // previous feedback exists, the feedback.json on disk is stale from
+      // the prior iteration and should not pre-fill the textareas.
+      const hasPrevious = Object.keys(EMBEDDED_DATA.previous_feedback || {}).length > 0
+        || Object.keys(EMBEDDED_DATA.previous_outputs || {}).length > 0;
+      if (!hasPrevious) {
+        try {
+          const resp = await fetch("/api/feedback");
+          const data = await resp.json();
+          if (data.reviews) {
+            for (const r of data.reviews) feedbackMap[r.run_id] = r.feedback;
+          }
+        } catch { /* first run, no feedback yet */ }
+      }
+
+      document.getElementById("skill-name").textContent = EMBEDDED_DATA.skill_name;
+      showRun(0);
+
+      // Wire up feedback auto-save
+      const textarea = document.getElementById("feedback");
+      let saveTimeout = null;
+      textarea.addEventListener("input", () => {
+        clearTimeout(saveTimeout);
+        document.getElementById("feedback-status").textContent = "";
+        saveTimeout = setTimeout(() => saveCurrentFeedback(), 800);
+      });
+    }
+
+    // ---- Navigation ----
+    function navigate(delta) {
+      const newIndex = currentIndex + delta;
+      if (newIndex >= 0 && newIndex < EMBEDDED_DATA.runs.length) {
+        saveCurrentFeedback();
+        showRun(newIndex);
+      }
+    }
+
+    function updateNavButtons() {
+      document.getElementById("prev-btn").disabled = currentIndex === 0;
+      document.getElementById("next-btn").disabled =
+        currentIndex === EMBEDDED_DATA.runs.length - 1;
+    }
+
+    // ---- Show a run ----
+    function showRun(index) {
+      currentIndex = index;
+      const run = EMBEDDED_DATA.runs[index];
+
+      // Progress
+      document.getElementById("progress").textContent =
+        `${index + 1} of ${EMBEDDED_DATA.runs.length}`;
+
+      // Prompt
+      document.getElementById("prompt-text").textContent = run.prompt;
+
+      // Config badge
+      const badge = document.getElementById("config-badge");
+      const configMatch = run.id.match(/(with_skill|without_skill|new_skill|old_skill)/);
+      if (configMatch) {
+        const config = configMatch[1];
+        const isBaseline = config === "without_skill" || config === "old_skill";
+        badge.textContent = config.replace(/_/g, " ");
+        badge.className = "config-badge " + (isBaseline ? "config-baseline" : "config-primary");
+        badge.style.display = "inline-block";
+      } else {
+        badge.style.display = "none";
+      }
+
+      // Outputs
+      renderOutputs(run);
+
+      // Previous outputs
+      renderPrevOutputs(run);
+
+      // Grades
+      renderGrades(run);
+
+      // Previous feedback
+      const prevFb = (EMBEDDED_DATA.previous_feedback || {})[run.id];
+      const prevEl = document.getElementById("prev-feedback");
+      if (prevFb) {
+        document.getElementById("prev-feedback-text").textContent = prevFb;
+        prevEl.style.display = "block";
+      } else {
+        prevEl.style.display = "none";
+      }
+
+      // Feedback
+      document.getElementById("feedback").value = feedbackMap[run.id] || "";
+      document.getElementById("feedback-status").textContent = "";
+
+      updateNavButtons();
+
+      // Track visited runs and promote done button when all visited
+      visitedRuns.add(index);
+      const doneBtn = document.getElementById("done-btn");
+      if (visitedRuns.size >= EMBEDDED_DATA.runs.length) {
+        doneBtn.classList.add("ready");
+      }
+
+      // Scroll main content to top
+      document.querySelector(".main").scrollTop = 0;
+    }
+
+    // ---- Render outputs ----
+    function renderOutputs(run) {
+      const container = document.getElementById("outputs-body");
+      container.innerHTML = "";
+
+      const outputs = run.outputs || [];
+      if (outputs.length === 0) {
+        container.innerHTML = '<div class="empty-state">No output files</div>';
+        return;
+      }
+
+      for (const file of outputs) {
+        const fileDiv = document.createElement("div");
+        fileDiv.className = "output-file";
+
+        // Always show file header with download link
+        const header = document.createElement("div");
+        header.className = "output-file-header";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = file.name;
+        header.appendChild(nameSpan);
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "dl-btn";
+        dlBtn.textContent = "Download";
+        dlBtn.download = file.name;
+        dlBtn.href = getDownloadUri(file);
+        header.appendChild(dlBtn);
+        fileDiv.appendChild(header);
+
+        const content = document.createElement("div");
+        content.className = "output-file-content";
+
+        if (file.type === "text") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          content.appendChild(pre);
+        } else if (file.type === "image") {
+          const img = document.createElement("img");
+          img.src = file.data_uri;
+          img.alt = file.name;
+          content.appendChild(img);
+        } else if (file.type === "pdf") {
+          const iframe = document.createElement("iframe");
+          iframe.src = file.data_uri;
+          content.appendChild(iframe);
+        } else if (file.type === "xlsx") {
+          renderXlsx(content, file.data_b64);
+        } else if (file.type === "binary") {
+          const a = document.createElement("a");
+          a.className = "download-link";
+          a.href = file.data_uri;
+          a.download = file.name;
+          a.textContent = "Download " + file.name;
+          content.appendChild(a);
+        } else if (file.type === "error") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          pre.style.color = "var(--red)";
+          content.appendChild(pre);
+        }
+
+        fileDiv.appendChild(content);
+        container.appendChild(fileDiv);
+      }
+    }
+
+    // ---- XLSX rendering via SheetJS ----
+    function renderXlsx(container, b64Data) {
+      try {
+        const raw = Uint8Array.from(atob(b64Data), c => c.charCodeAt(0));
+        const wb = XLSX.read(raw, { type: "array" });
+
+        for (let i = 0; i < wb.SheetNames.length; i++) {
+          const sheetName = wb.SheetNames[i];
+          const ws = wb.Sheets[sheetName];
+
+          if (wb.SheetNames.length > 1) {
+            const sheetLabel = document.createElement("div");
+            sheetLabel.style.cssText =
+              "font-weight:600; font-size:0.8rem; color:#b0aea5; margin-top:0.5rem; margin-bottom:0.25rem;";
+            sheetLabel.textContent = "Sheet: " + sheetName;
+            container.appendChild(sheetLabel);
+          }
+
+          const htmlStr = XLSX.utils.sheet_to_html(ws, { editable: false });
+          const wrapper = document.createElement("div");
+          wrapper.innerHTML = htmlStr;
+          container.appendChild(wrapper);
+        }
+      } catch (err) {
+        container.textContent = "Error rendering spreadsheet: " + err.message;
+      }
+    }
+
+    // ---- Grades ----
+    function renderGrades(run) {
+      const section = document.getElementById("grades-section");
+      const content = document.getElementById("grades-content");
+
+      if (!run.grading) {
+        section.style.display = "none";
+        return;
+      }
+
+      const grading = run.grading;
+      section.style.display = "block";
+      // Reset to collapsed
+      content.classList.remove("open");
+      document.getElementById("grades-arrow").classList.remove("open");
+
+      const summary = grading.summary || {};
+      const expectations = grading.expectations || [];
+
+      let html = '<div style="padding: 1rem;">';
+
+      // Summary line
+      const passRate = summary.pass_rate != null
+        ? Math.round(summary.pass_rate * 100) + "%"
+        : "?";
+      const badgeClass = summary.pass_rate >= 0.8 ? "grade-pass" : summary.pass_rate >= 0.5 ? "" : "grade-fail";
+      html += '<div class="grades-summary">';
+      html += '<span class="grade-badge ' + badgeClass + '">' + passRate + '</span>';
+      html += '<span>' + (summary.passed || 0) + ' passed, ' + (summary.failed || 0) + ' failed of ' + (summary.total || 0) + '</span>';
+      html += '</div>';
+
+      // Assertions list
+      html += '<ul class="assertion-list">';
+      for (const exp of expectations) {
+        const statusClass = exp.passed ? "pass" : "fail";
+        const statusIcon = exp.passed ? "\u2713" : "\u2717";
+        html += '<li class="assertion-item">';
+        html += '<span class="assertion-status ' + statusClass + '">' + statusIcon + '</span>';
+        html += '<span>' + escapeHtml(exp.text) + '</span>';
+        if (exp.evidence) {
+          html += '<div class="assertion-evidence">' + escapeHtml(exp.evidence) + '</div>';
+        }
+        html += '</li>';
+      }
+      html += '</ul>';
+
+      html += '</div>';
+      content.innerHTML = html;
+    }
+
+    function toggleGrades() {
+      const content = document.getElementById("grades-content");
+      const arrow = document.getElementById("grades-arrow");
+      content.classList.toggle("open");
+      arrow.classList.toggle("open");
+    }
+
+    // ---- Previous outputs (collapsible) ----
+    function renderPrevOutputs(run) {
+      const section = document.getElementById("prev-outputs-section");
+      const content = document.getElementById("prev-outputs-content");
+      const prevOutputs = (EMBEDDED_DATA.previous_outputs || {})[run.id];
+
+      if (!prevOutputs || prevOutputs.length === 0) {
+        section.style.display = "none";
+        return;
+      }
+
+      section.style.display = "block";
+      // Reset to collapsed
+      content.classList.remove("open");
+      document.getElementById("prev-outputs-arrow").classList.remove("open");
+
+      // Render the files into the content area
+      content.innerHTML = "";
+      const wrapper = document.createElement("div");
+      wrapper.style.padding = "1rem";
+
+      for (const file of prevOutputs) {
+        const fileDiv = document.createElement("div");
+        fileDiv.className = "output-file";
+
+        const header = document.createElement("div");
+        header.className = "output-file-header";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = file.name;
+        header.appendChild(nameSpan);
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "dl-btn";
+        dlBtn.textContent = "Download";
+        dlBtn.download = file.name;
+        dlBtn.href = getDownloadUri(file);
+        header.appendChild(dlBtn);
+        fileDiv.appendChild(header);
+
+        const fc = document.createElement("div");
+        fc.className = "output-file-content";
+
+        if (file.type === "text") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          fc.appendChild(pre);
+        } else if (file.type === "image") {
+          const img = document.createElement("img");
+          img.src = file.data_uri;
+          img.alt = file.name;
+          fc.appendChild(img);
+        } else if (file.type === "pdf") {
+          const iframe = document.createElement("iframe");
+          iframe.src = file.data_uri;
+          fc.appendChild(iframe);
+        } else if (file.type === "xlsx") {
+          renderXlsx(fc, file.data_b64);
+        } else if (file.type === "binary") {
+          const a = document.createElement("a");
+          a.className = "download-link";
+          a.href = file.data_uri;
+          a.download = file.name;
+          a.textContent = "Download " + file.name;
+          fc.appendChild(a);
+        }
+
+        fileDiv.appendChild(fc);
+        wrapper.appendChild(fileDiv);
+      }
+
+      content.appendChild(wrapper);
+    }
+
+    function togglePrevOutputs() {
+      const content = document.getElementById("prev-outputs-content");
+      const arrow = document.getElementById("prev-outputs-arrow");
+      content.classList.toggle("open");
+      arrow.classList.toggle("open");
+    }
+
+    // ---- Feedback (saved to server -> feedback.json) ----
+    function saveCurrentFeedback() {
+      const run = EMBEDDED_DATA.runs[currentIndex];
+      const text = document.getElementById("feedback").value;
+
+      if (text.trim() === "") {
+        delete feedbackMap[run.id];
+      } else {
+        feedbackMap[run.id] = text;
+      }
+
+      // Build reviews array from map
+      const reviews = [];
+      for (const [run_id, feedback] of Object.entries(feedbackMap)) {
+        if (feedback.trim()) {
+          reviews.push({ run_id, feedback, timestamp: new Date().toISOString() });
+        }
+      }
+
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reviews, status: "in_progress" }),
+      }).then(() => {
+        document.getElementById("feedback-status").textContent = "Saved";
+      }).catch(() => {
+        // Static mode or server unavailable — no-op on auto-save,
+        // feedback will be downloaded on final submit
+        document.getElementById("feedback-status").textContent = "Will download on submit";
+      });
+    }
+
+    // ---- Done ----
+    function showDoneDialog() {
+      // Save current textarea to feedbackMap (but don't POST yet)
+      const run = EMBEDDED_DATA.runs[currentIndex];
+      const text = document.getElementById("feedback").value;
+      if (text.trim() === "") {
+        delete feedbackMap[run.id];
+      } else {
+        feedbackMap[run.id] = text;
+      }
+
+      // POST once with status: complete — include ALL runs so the model
+      // can distinguish "no feedback" (looks good) from "not reviewed"
+      const reviews = [];
+      const ts = new Date().toISOString();
+      for (const r of EMBEDDED_DATA.runs) {
+        reviews.push({ run_id: r.id, feedback: feedbackMap[r.id] || "", timestamp: ts });
+      }
+      const payload = JSON.stringify({ reviews, status: "complete" }, null, 2);
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+      }).then(() => {
+        document.getElementById("done-overlay").classList.add("visible");
+      }).catch(() => {
+        // Server not available (static mode) — download as file
+        const blob = new Blob([payload], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "feedback.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        document.getElementById("done-overlay").classList.add("visible");
+      });
+    }
+
+    function closeDoneDialog() {
+      // Reset status back to in_progress
+      saveCurrentFeedback();
+      document.getElementById("done-overlay").classList.remove("visible");
+    }
+
+    // ---- Toast ----
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("visible");
+      setTimeout(() => toast.classList.remove("visible"), 2000);
+    }
+
+    // ---- Keyboard nav ----
+    document.addEventListener("keydown", (e) => {
+      // Don't capture when typing in textarea
+      if (e.target.tagName === "TEXTAREA") return;
+
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        navigate(-1);
+      } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        navigate(1);
+      }
+    });
+
+    // ---- Util ----
+    function getDownloadUri(file) {
+      if (file.data_uri) return file.data_uri;
+      if (file.data_b64) return "data:application/octet-stream;base64," + file.data_b64;
+      if (file.type === "text") return "data:text/plain;charset=utf-8," + encodeURIComponent(file.content);
+      return "#";
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ---- View switching ----
+    function switchView(view) {
+      document.querySelectorAll(".view-tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+      document.querySelector(`[onclick="switchView('${view}')"]`).classList.add("active");
+      document.getElementById("panel-" + view).classList.add("active");
+    }
+
+    // ---- Benchmark rendering ----
+    function renderBenchmark() {
+      const data = EMBEDDED_DATA.benchmark;
+      if (!data) return;
+
+      // Show the tabs
+      document.getElementById("view-tabs").style.display = "flex";
+
+      const container = document.getElementById("benchmark-content");
+      const summary = data.run_summary || {};
+      const metadata = data.metadata || {};
+      const notes = data.notes || [];
+
+      let html = "";
+
+      // Header
+      html += "<h2 style='font-family: Poppins, sans-serif; margin-bottom: 0.5rem;'>Benchmark Results</h2>";
+      html += "<p style='color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.25rem;'>";
+      if (metadata.skill_name) html += "<strong>" + escapeHtml(metadata.skill_name) + "</strong> &mdash; ";
+      if (metadata.timestamp) html += metadata.timestamp + " &mdash; ";
+      if (metadata.evals_run) html += "Evals: " + metadata.evals_run.join(", ") + " &mdash; ";
+      html += (metadata.runs_per_configuration || "?") + " runs per configuration";
+      html += "</p>";
+
+      // Summary table
+      html += '<table class="benchmark-table">';
+
+      function fmtStat(stat, pct) {
+        if (!stat) return "—";
+        const suffix = pct ? "%" : "";
+        const m = pct ? (stat.mean * 100).toFixed(0) : stat.mean.toFixed(1);
+        const s = pct ? (stat.stddev * 100).toFixed(0) : stat.stddev.toFixed(1);
+        return m + suffix + " ± " + s + suffix;
+      }
+
+      function deltaClass(val) {
+        if (!val) return "";
+        const n = parseFloat(val);
+        if (n > 0) return "benchmark-delta-positive";
+        if (n < 0) return "benchmark-delta-negative";
+        return "";
+      }
+
+      // Discover config names dynamically (everything except "delta")
+      const configs = Object.keys(summary).filter(k => k !== "delta");
+      const configA = configs[0] || "config_a";
+      const configB = configs[1] || "config_b";
+      const labelA = configA.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      const labelB = configB.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      const a = summary[configA] || {};
+      const b = summary[configB] || {};
+      const delta = summary.delta || {};
+
+      html += "<thead><tr><th>Metric</th><th>" + escapeHtml(labelA) + "</th><th>" + escapeHtml(labelB) + "</th><th>Delta</th></tr></thead>";
+      html += "<tbody>";
+
+      html += "<tr><td><strong>Pass Rate</strong></td>";
+      html += "<td>" + fmtStat(a.pass_rate, true) + "</td>";
+      html += "<td>" + fmtStat(b.pass_rate, true) + "</td>";
+      html += '<td class="' + deltaClass(delta.pass_rate) + '">' + (delta.pass_rate || "—") + "</td></tr>";
+
+      // Time (only show row if data exists)
+      if (a.time_seconds || b.time_seconds) {
+        html += "<tr><td><strong>Time (s)</strong></td>";
+        html += "<td>" + fmtStat(a.time_seconds, false) + "</td>";
+        html += "<td>" + fmtStat(b.time_seconds, false) + "</td>";
+        html += '<td class="' + deltaClass(delta.time_seconds) + '">' + (delta.time_seconds ? delta.time_seconds + "s" : "—") + "</td></tr>";
+      }
+
+      // Tokens (only show row if data exists)
+      if (a.tokens || b.tokens) {
+        html += "<tr><td><strong>Tokens</strong></td>";
+        html += "<td>" + fmtStat(a.tokens, false) + "</td>";
+        html += "<td>" + fmtStat(b.tokens, false) + "</td>";
+        html += '<td class="' + deltaClass(delta.tokens) + '">' + (delta.tokens || "—") + "</td></tr>";
+      }
+
+      html += "</tbody></table>";
+
+      // Per-eval breakdown (if runs data available)
+      const runs = data.runs || [];
+      if (runs.length > 0) {
+        const evalIds = [...new Set(runs.map(r => r.eval_id))].sort((a, b) => a - b);
+
+        html += "<h3 style='font-family: Poppins, sans-serif; margin-bottom: 0.75rem;'>Per-Eval Breakdown</h3>";
+
+        const hasTime = runs.some(r => r.result && r.result.time_seconds != null);
+        const hasErrors = runs.some(r => r.result && r.result.errors > 0);
+
+        for (const evalId of evalIds) {
+          const evalRuns = runs.filter(r => r.eval_id === evalId);
+          const evalName = evalRuns[0] && evalRuns[0].eval_name ? evalRuns[0].eval_name : "Eval " + evalId;
+
+          html += "<h4 style='font-family: Poppins, sans-serif; margin: 1rem 0 0.5rem; color: var(--text);'>" + escapeHtml(evalName) + "</h4>";
+          html += '<table class="benchmark-table">';
+          html += "<thead><tr><th>Config</th><th>Run</th><th>Pass Rate</th>";
+          if (hasTime) html += "<th>Time (s)</th>";
+          if (hasErrors) html += "<th>Crashes During Execution</th>";
+          html += "</tr></thead>";
+          html += "<tbody>";
+
+          // Group by config and render with average rows
+          const configGroups = [...new Set(evalRuns.map(r => r.configuration))];
+          for (let ci = 0; ci < configGroups.length; ci++) {
+            const config = configGroups[ci];
+            const configRuns = evalRuns.filter(r => r.configuration === config);
+            if (configRuns.length === 0) continue;
+
+            const rowClass = ci === 0 ? "benchmark-row-with" : "benchmark-row-without";
+            const configLabel = config.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+
+            for (const run of configRuns) {
+              const r = run.result || {};
+              const prClass = r.pass_rate >= 0.8 ? "benchmark-delta-positive" : r.pass_rate < 0.5 ? "benchmark-delta-negative" : "";
+              html += '<tr class="' + rowClass + '">';
+              html += "<td>" + configLabel + "</td>";
+              html += "<td>" + run.run_number + "</td>";
+              html += '<td class="' + prClass + '">' + ((r.pass_rate || 0) * 100).toFixed(0) + "% (" + (r.passed || 0) + "/" + (r.total || 0) + ")</td>";
+              if (hasTime) html += "<td>" + (r.time_seconds != null ? r.time_seconds.toFixed(1) : "—") + "</td>";
+              if (hasErrors) html += "<td>" + (r.errors || 0) + "</td>";
+              html += "</tr>";
+            }
+
+            // Average row
+            const rates = configRuns.map(r => (r.result || {}).pass_rate || 0);
+            const avgRate = rates.reduce((a, b) => a + b, 0) / rates.length;
+            const avgPrClass = avgRate >= 0.8 ? "benchmark-delta-positive" : avgRate < 0.5 ? "benchmark-delta-negative" : "";
+            html += '<tr class="benchmark-row-avg ' + rowClass + '">';
+            html += "<td>" + configLabel + "</td>";
+            html += "<td>Avg</td>";
+            html += '<td class="' + avgPrClass + '">' + (avgRate * 100).toFixed(0) + "%</td>";
+            if (hasTime) {
+              const times = configRuns.map(r => (r.result || {}).time_seconds).filter(t => t != null);
+              html += "<td>" + (times.length ? (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1) : "—") + "</td>";
+            }
+            if (hasErrors) html += "<td></td>";
+            html += "</tr>";
+          }
+          html += "</tbody></table>";
+
+          // Per-assertion detail for this eval
+          const runsWithExpectations = {};
+          for (const config of configGroups) {
+            runsWithExpectations[config] = evalRuns.filter(r => r.configuration === config && r.expectations && r.expectations.length > 0);
+          }
+          const hasAnyExpectations = Object.values(runsWithExpectations).some(runs => runs.length > 0);
+          if (hasAnyExpectations) {
+            // Collect all unique assertion texts across all configs
+            const allAssertions = [];
+            const seen = new Set();
+            for (const config of configGroups) {
+              for (const run of runsWithExpectations[config]) {
+                for (const exp of (run.expectations || [])) {
+                  if (!seen.has(exp.text)) {
+                    seen.add(exp.text);
+                    allAssertions.push(exp.text);
+                  }
+                }
+              }
+            }
+
+            html += '<table class="benchmark-table" style="margin-top: 0.5rem;">';
+            html += "<thead><tr><th>Assertion</th>";
+            for (const config of configGroups) {
+              const label = config.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+              html += "<th>" + escapeHtml(label) + "</th>";
+            }
+            html += "</tr></thead><tbody>";
+
+            for (const assertionText of allAssertions) {
+              html += "<tr><td>" + escapeHtml(assertionText) + "</td>";
+
+              for (const config of configGroups) {
+                html += "<td>";
+                for (const run of runsWithExpectations[config]) {
+                  const exp = (run.expectations || []).find(e => e.text === assertionText);
+                  if (exp) {
+                    const cls = exp.passed ? "benchmark-delta-positive" : "benchmark-delta-negative";
+                    const icon = exp.passed ? "\u2713" : "\u2717";
+                    html += '<span class="' + cls + '" title="Run ' + run.run_number + ': ' + escapeHtml(exp.evidence || "") + '">' + icon + "</span> ";
+                  } else {
+                    html += "— ";
+                  }
+                }
+                html += "</td>";
+              }
+              html += "</tr>";
+            }
+            html += "</tbody></table>";
+          }
+        }
+      }
+
+      // Notes
+      if (notes.length > 0) {
+        html += '<div class="benchmark-notes">';
+        html += "<h3>Analysis Notes</h3>";
+        html += "<ul>";
+        for (const note of notes) {
+          html += "<li>" + escapeHtml(note) + "</li>";
+        }
+        html += "</ul></div>";
+      }
+
+      container.innerHTML = html;
+    }
+
+    // ---- Start ----
+    init();
+    renderBenchmark();
+  </script>
+</body>
+</html>

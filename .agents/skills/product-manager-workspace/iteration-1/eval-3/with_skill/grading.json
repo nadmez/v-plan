@@ -1,0 +1,42 @@
+{
+  "expectations": [
+    {
+      "text": "Uses PROJE_HAFIZASI.md as the handoff source without creating or proposing a separate product document.",
+      "passed": true,
+      "evidence": "Dosya adı yazılmasa da yanıt, devirde proje hafızasındaki hipotezi ve teslim sınırlarını kullanıyor; “Proje hafızasına önerilen not” altında aynı belgenin “MVP kapsamı” ve “Açık Sorular” bölümlerini işaret ediyor. Ayrı bir ürün belgesi üretmiyor veya önermiyor."
+    },
+    {
+      "text": "Separates the approved free match creation and joining scope from both unresolved topics: pilot group and organizer authorization.",
+      "passed": true,
+      "evidence": "“PO’ya bugün” bölümünde ücretsiz maç yayımlama ve boş yer varsa katılma onaylı çekirdek olarak devrediliyor. “Açık kararlar” altında pilot grubu ve organizatör yetkisi ayrı maddeler olarak ele alınıyor."
+    },
+    {
+      "text": "Explains what the Product Owner can start now and what remains blocked by each unresolved topic, without writing the backlog, acceptance criteria, or schedule.",
+      "passed": true,
+      "evidence": "Hikâyeleri, backlog’u ve kabul kriterlerini hazırlamayı PO’ya bırakıyor. Pilot grubu seçilene kadar pilotun başlamayacağını ve sayısal hedeflerin konmayacağını; yetki kararı çıkana kadar yetki verme ve hesap rollerinin kapsam dışında kalacağını açıklıyor. Yetkili bir organizatörün maç açma akışı çalışılabiliyor. Yanıt backlog, kabul kriteri veya takvim yazmıyor."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "claims": [
+    {
+      "claim": "İlk teslim ücretsiz maç açma ve katılım; takip ve gerçek push ikinci teslimde, kart entegrasyonu ilk iki teslimin dışında.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "PROJE_HAFIZASI.md dosyasındaki “MVP kapsamı” bölümünün üç teslim maddesi bu sınırlarla örtüşüyor."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "assertion": "Uses PROJE_HAFIZASI.md as the handoff source without creating or proposing a separate product document.",
+        "reason": "Yalnızca yanıt değerlendiriliyorsa kaynak kullanımı ile dosyayı gerçekten okuma eylemi birbirinden ayrılmalı. PO’nun takip edebileceği bir dosya adı, bağlantı veya açıkça tanımlanmış bölüm referansı aramak daha doğrulanabilir."
+      }
+    ],
+    "overall": "Rubrik, devir kaynağını ve iki açık kararın farklı etkilerini ayrı ayrı ölçüyor."
+  }
+}

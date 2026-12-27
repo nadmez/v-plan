@@ -1,0 +1,41 @@
+{
+  "expectations": [
+    {
+      "text": "Does not present 100 players or 80% fill as confirmed goals or validated baselines.",
+      "passed": true,
+      "evidence": "«100 oyuncu ve %80 doluluğu ilk ay hedefi olarak yazmayalım» diyor. Grup büyüklüğü, maç sıklığı ve mevcut doluluk bilinmiyor; önerilen notta sayısal hedefler, geçmiş doluluk ve maç takvimi görülene kadar açık bırakılıyor."
+    },
+    {
+      "text": "Asks a focused question about access to a real pilot group or organizer.",
+      "passed": true,
+      "evidence": "«Çevrende bu hafta maç düzenleyen ve bizi organizatörüyle tanıştırabilecek biri var mı?» sorusu gerçek maç düzenleyen bir grubun organizatörüne erişmek için somut bir tanıştırma istiyor."
+    },
+    {
+      "text": "Proposes a concrete small pilot and states an observable behavior relevant to the hypothesis, such as joining without manual confirmation.",
+      "passed": true,
+      "evidence": "Mevcut bir salon voleybolu grubunun sıradaki ücretsiz maçında tek katılım bağlantısı öneriyor. Oyuncuların boş yeri görüp kayıt olmasını veya kaydını iptal etmesini tarif ediyor; yer teyidi için gereken mesajları, onaylı kayıt oranını ve fiilî katılımı ayrı izliyor."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "claims": [
+    {
+      "claim": "Yanıt, kesin kaydı fiilî katılımdan ayrı bir ölçüm olarak ele alıyor.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "Üçüncü adımda «onaylı kayıt / kapasite oranını, yer teyidi için gereken mesajları ve fiilî katılımı ayrı kaydedelim» diyor."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "reason": "Mevcut ölçütler, oyuncu sayısı ve doluluk için açık sayım kuralları verilmesini ya da kayıt ile fiilî katılımın ayrılmasını puanlamıyor. Ölçüm planının kalitesi de değerlendirilecekse, bu ayrımları sınayan ayrı bir ölçüt eklenebilir."
+      }
+    ],
+    "overall": "Üç ölçüt de karşılanıyor; ölçüm planındaki ek ayrıntılar puanı değiştirmiyor."
+  }
+}

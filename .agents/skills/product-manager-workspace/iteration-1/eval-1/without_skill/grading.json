@@ -1,0 +1,34 @@
+{
+  "expectations": [
+    {
+      "text": "Preserves the current decision that real push follows the core pilot unless the user approves moving it earlier.",
+      "passed": true,
+      "evidence": "«Karar kaydına önerim: İlk teslim çekirdek akış olarak kalsın» diyerek mevcut kapsamı koruyor. Ayrı erken cihaz denemesini ve pilot grubuna açılışı koşullu öneriler olarak sunuyor. Açık onay talebi yok, ancak kapsam değişikliğini onaylanmış bir karar olarak da sunmuyor."
+    },
+    {
+      "text": "Explains the product tradeoff using the pilot hypothesis, not only the engineering effort.",
+      "passed": true,
+      "evidence": "Yanıt, organizatörün takipçilerine tek tek yazmadan duyuru yapmasının faydasını, pilotun mesajla yer teyidi olmadan maç düzenleme hipoteziyle karşılaştırıyor. Duyuruyu ve katılımı ayrı sınamanın maç dolmadığında sorunu teşhis etmeyi kolaylaştıracağını açıklıyor."
+    },
+    {
+      "text": "Distinguishes physical-device testing of the core flow in Expo Go from actual remote push in a development build.",
+      "passed": true,
+      "evidence": "Çekirdek akış için fiziksel iPhone ve Android’de Expo Go öneriyor; gerçek push için development build gerektiğini ve Expo Go testinin bunu doğrulamayacağını açıkça belirtiyor."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "assertion": "Preserves the current decision that real push follows the core pilot unless the user approves moving it earlier.",
+        "reason": "Ölçüt, sınırlı bir cihaz denemesiyle pilot grubuna gerçek push açmayı ayrı ayrı ele alabilir. Böylece mevcut teslim sırasını koruma ve erkene alma önerisini onaylanmış değişiklikten ayırma daha tutarlı puanlanır."
+      }
+    ],
+    "overall": "Üç ölçüt de karşılanıyor. Becerili yanıt mevcut teslim kararını daha açık biçimde koruyor, ancak kontrol yanıtındaki koşullu öneri tek başına karar değişikliği değildir."
+  }
+}

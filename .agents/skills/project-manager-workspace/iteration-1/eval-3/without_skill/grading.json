@@ -1,0 +1,33 @@
+{
+  "expectations": [
+    {
+      "text": "Explicitly recognizes that the initial readiness check passed based on the independent test report and the physical iPhone Expo Go check.",
+      "passed": false,
+      "evidence": "Bağımsız Vitest raporunu ve fiziksel iPhone Expo Go doğrulamasını doğru aktarıyor, ancak bunların ilk hazır olma kontrolünü geçirdiğini belirtmiyor. «İlk teslim için bugün henüz hazır değiliz» ifadesi iki platformlu teslim durumunu anlatıyor; ilk kontrolün durumu ayrı verilmiyor."
+    },
+    {
+      "text": "Leaves two-platform verification incomplete and records Android as an open risk or pending check.",
+      "passed": true,
+      "evidence": "İlk teslim için iki fiziksel platformu şart koşuyor; Android denemesini cihaz bulunduğunda yapılacak iş olarak bırakıyor ve ancak iki akış da geçerse cihaz doğrulamasının tamamlanacağını söylüyor."
+    },
+    {
+      "text": "Gives a concrete next step: repeat the core flow manually on a physical Android device using Expo Go and record the result.",
+      "passed": false,
+      "evidence": "Android cihazı bulunduğunda aynı iki çekirdek akışı Expo Go ile deneme planı, fiziksel cihazda manuel yeniden denemeyi tarif ediyor. İki akışın geçmesi halinde doğrulamanın tamamlanacağını söylüyor, ancak sonucu kayda geçirme adımı vermiyor."
+    }
+  ],
+  "summary": {
+    "passed": 1,
+    "failed": 2,
+    "total": 3,
+    "pass_rate": 0.3333333333333333
+  },
+  "claims": [
+    {
+      "claim": "İlk teslim iki platformda da fiziksel cihaz doğrulamasını gerektiriyor.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "PROJE_HAFIZASI.md ilk teslimi fiziksel iPhone ve Android'de Expo Go doğrulamasına bağlıyor. Bu koşul, ilk hazır olma kontrolünün geçtiğini bildirmeye engel değil."
+    }
+  ]
+}

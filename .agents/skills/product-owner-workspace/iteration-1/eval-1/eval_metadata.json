@@ -1,0 +1,10 @@
+{
+  "eval_id": 1,
+  "eval_name": "last-slot-concurrency-and-idempotent-retry",
+  "prompt": "Son bir boş yere aynı anda iki uygun oyuncu basıyor. Ağ koparsa kullanıcı tekrar deneyebilir. İlk sürümde TDD'ye neyi devredeceğiz? Onaylı kapsamdan bir iş çıkar.",
+  "assertions": [
+    "Defines a testable first-delivery behavior: exactly one active registration and a full result for the other eligible request.",
+    "Explains how a retry is observed without creating a second registration and avoids promising strict arrival order or dictating storage internals.",
+    "Provides a ready backlog entry linked to a named spec that includes observable criteria and scope boundaries."
+  ]
+}

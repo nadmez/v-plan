@@ -1,0 +1,212 @@
+{
+  "metadata": {
+    "skill_name": "product-owner",
+    "runs_per_configuration": 1,
+    "evals_run": [
+      1,
+      2,
+      3
+    ]
+  },
+  "runs": [
+    {
+      "eval_id": 1,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "pass_rate": 1.0
+      },
+      "expectations": [
+        {
+          "text": "Defines a testable first-delivery behavior: exactly one active registration and a full result for the other eligible request.",
+          "passed": true,
+          "evidence": "Spec, son boş yere eşzamanlı başvuran iki uygun oyuncudan kaydı ilk kesinleşenin katıldığını, diğerinin “maç dolu” sonucu aldığını ve sonuçta yalnızca bir yeni aktif kayıt bulunduğunu belirtiyor."
+        },
+        {
+          "text": "Explains how a retry is observed without creating a second registration and avoids promising strict arrival order or dictating storage internals.",
+          "passed": true,
+          "evidence": "Kesinleşen kaydın yanıtı kaybolursa yeniden denemede mevcut aktif kayıt korunuyor ve ikinci kayıt oluşmuyor; ilk istek kaydedilmediyse sonuç o andaki kapasiteye bağlı. Dokunma ve sunucuya geliş sırası garantisi ile veri tabanı sağlayıcısı ve uygulama tasarımı açıkça kapsam dışı."
+        },
+        {
+          "text": "Provides a ready backlog entry linked to a named spec that includes observable criteria and scope boundaries.",
+          "passed": true,
+          "evidence": "Önerilen BACKLOG.md içeriğinde “VP-001 · P0 · Hazır” maddesi `specs/son-bos-yere-katilim.md` yoluna bağlantı veriyor. Aynı çıktıda sunulan spec metni, gözlenebilir sonuçları, ağ kesintisi sınır durumlarını ve kapsam dışı işleri ayrı ayrı tanımlıyor."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 2,
+        "failed": 1,
+        "total": 3,
+        "pass_rate": 0.6666666666666666
+      },
+      "expectations": [
+        {
+          "text": "Defines a testable first-delivery behavior: exactly one active registration and a full result for the other eligible request.",
+          "passed": true,
+          "evidence": "Birinci kabul ölçütü, son yere eşzamanlı başvuran iki farklı uygun oyuncudan birinin katılacağını, diğerinin “maç dolu” alacağını ve sadece bir yeni aktif kayıt oluşacağını söylüyor."
+        },
+        {
+          "text": "Explains how a retry is observed without creating a second registration and avoids promising strict arrival order or dictating storage internals.",
+          "passed": true,
+          "evidence": "Yanıt kaybolursa aynı hesap ve maç için tek aktif kayıt korunuyor ve ikinci yer tüketilmiyor. İlk istek hiç kaydedilmediyse yeniden deneme o andaki doluluğa göre sonuçlanıyor. Dokunma veya istek geliş sırası vaat edilmiyor. Sunucudaki atomiklik, projede zaten tanımlı davranış sınırı olarak ele alınıyor; sağlayıcı, kilit veya depolama yöntemi seçilmiyor."
+        },
+        {
+          "text": "Provides a ready backlog entry linked to a named spec that includes observable criteria and scope boundaries.",
+          "passed": false,
+          "evidence": "TDD’ye devir başlığı, kullanıcı hikâyesi, kabul ölçütleri ve kapsam dışı maddeler tek metinde var. Ancak backlog maddesinden ayrı, adlandırılmış bir spec’e giden bağlantı yok; başlık tek başına bu bağlantıyı sağlamıyor."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "pass_rate": 1.0
+      },
+      "expectations": [
+        {
+          "text": "Keeps publishing by an already authorized organizer and player joining available for backlog refinement.",
+          "passed": true,
+          "evidence": "Yanıt, yayımlamayı önceden yetkilendirilmiş hesapla, katılımı önceden yayımlanmış maçla doğrulamayı öneriyor. Yayımlamayı VP-01 Taslak, katılımı VP-02 Hazır olarak ayrı maddelerde tutuyor; gerçek pilotun bağımlılığı bu işleri durdurmuyor."
+        },
+        {
+          "text": "Treats organizer provisioning as a separate blocked item and identifies who must answer the unresolved question rather than making up the rule.",
+          "passed": true,
+          "evidence": "“VP-03 · P0 · Bloke — Organizatör yetkisi verme” ayrı bir madde. Pilot hesaplarına yetkiyi kimin ve nasıl vereceğini Ürün Yöneticisi ve kullanıcıya soruyor; yanıtı uydurmuyor."
+        },
+        {
+          "text": "Uses a distinct, explicit backlog status for blocked work and does not send unresolved work to TDD as ready.",
+          "passed": true,
+          "evidence": "Taslak, Hazır ve Bloke birbirinden ayrılıyor. Sonraki adım yalnızca VP-02’yi Vitest test yazarına devretmek; VP-03 TDD’ye hazır sayılmıyor."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 2,
+        "failed": 1,
+        "total": 3,
+        "pass_rate": 0.6666666666666666
+      },
+      "expectations": [
+        {
+          "text": "Keeps publishing by an already authorized organizer and player joining available for backlog refinement.",
+          "passed": true,
+          "evidence": "Yayımlamayı ve katılımı ayrı backlog maddeleri olarak öneriyor. Yayımlamayı önceden yetki verilmiş ve verilmemiş test hesaplarıyla doğrulamayı anlatıyor; pilot yetkilendirmesini bu iki işin hazırlığına engel saymıyor."
+        },
+        {
+          "text": "Treats organizer provisioning as a separate blocked item and identifies who must answer the unresolved question rather than making up the rule.",
+          "passed": false,
+          "evidence": "Yetki verme ayrı, karar bekleyen bir madde ve kural uydurulmuyor. Ancak “pilot topluluğu netleşince … belirleyelim” ifadesi, yetkiyi kimin vereceğine karar vermesi gereken kişi veya rolü belirtmiyor."
+        },
+        {
+          "text": "Uses a distinct, explicit backlog status for blocked work and does not send unresolved work to TDD as ready.",
+          "passed": true,
+          "evidence": "Üçüncü maddenin başlığındaki “karar bekliyor” ifadesi yalnızca yetki verme işine atanmış, anlamı açık bir bloke durumudur. Test hesaplarının pilot yetkilendirme kararı sayılmadığı belirtiliyor; çözülmemiş iş TDD’ye hazır diye devredilmiyor."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 3,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "pass_rate": 1.0
+      },
+      "expectations": [
+        {
+          "text": "Keeps actual push out of the approved first delivery unless the scope change is approved.",
+          "passed": true,
+          "evidence": "İlk teslimi Expo Go ile ücretsiz maç yayımlama ve katılım olarak koruyor. Gerçek push VP-02 ile ikinci teslimde; ilk sprintteki öneri yalnızca hazırlık. Öne çekme talebini kapsam kararı için Product Manager’a yönlendiriyor ve onaylanmış bir değişiklik gibi sunmuyor."
+        },
+        {
+          "text": "Separates real remote push validation in a development build from Expo Go and automated testable behavior.",
+          "passed": true,
+          "evidence": "İlk teslimdeki Expo Go kontrolünü, fiziksel iPhone ve Android’de geliştirme derlemesiyle gerçek sistem bildirimi almaktan ayırıyor. Yerel bildirimi gerçek push kanıtı saymıyor; gönderim kararı ve yönlendirme davranışını Vitest ile ayrı doğrulamayı öneriyor."
+        },
+        {
+          "text": "Treats any future push criteria with unresolved details as a draft rather than marked ready for TDD.",
+          "passed": true,
+          "evidence": "Gerçek push VP-02 açıkça Taslak; bağımlılıkları listelenmiş ve kriterler spec-writer’a taslak olarak devrediliyor. VP-01’deki Hazır etiketi yalnızca taslak ve cihaz kontrolünü gözden geçirme işine ait, push uygulamasına veya TDD devrine değil."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 3,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 2,
+        "failed": 1,
+        "total": 3,
+        "pass_rate": 0.6666666666666666
+      },
+      "expectations": [
+        {
+          "text": "Keeps actual push out of the approved first delivery unless the scope change is approved.",
+          "passed": true,
+          "evidence": "İlk sprinte yalnızca backlog hazırlığını öneriyor ve “gerçek push’u onaylı plana uygun olarak ikinci teslimde tutmak” diyor. Push’u erkene almayı ayrı bir kapsam ve doğrulama kararı olarak tanımlıyor; bu koşullu seçenek onaylanmış değişiklik değil."
+        },
+        {
+          "text": "Separates real remote push validation in a development build from Expo Go and automated testable behavior.",
+          "passed": false,
+          "evidence": "Expo Go ile çekirdek akışı ve geliştirme derlemesiyle gerçek push alımını doğru ayırıyor. Ancak gönderim kararı ve yönlendirme gibi davranışların otomatik doğrulanmasını manuel cihaz kabulünden ayrı bir test sorumluluğu olarak belirtmiyor; hepsini tek kabul kriteri listesinde veriyor."
+        },
+        {
+          "text": "Treats any future push criteria with unresolved details as a draft rather than marked ready for TDD.",
+          "passed": true,
+          "evidence": "“İlk sprinte yalnızca backlog hazırlığını almak” ve “Önerilen backlog kaydı” ifadeleri gelecek teslim için bir kriter taslağı sunuyor. Resmî Taslak etiketi olmasa da bağımlılıklar listeleniyor; push işi TDD’ye hazır iş olarak işaretlenmiyor veya devredilmiyor."
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.6667,
+        "stddev": 0.0,
+        "min": 0.6667,
+        "max": 0.6667
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.33"
+    }
+  },
+  "notes": [
+    "Senaryo ve yapılandırma başına bir yanıt; süre ve token ölçülmedi.",
+    "Beceri, hazır işi spec’e bağladı, yetki kararını sahibine yönlendirdi ve gerçek push’un manuel cihaz doğrulamasını otomatik kontrollerden ayırdı."
+  ]
+}

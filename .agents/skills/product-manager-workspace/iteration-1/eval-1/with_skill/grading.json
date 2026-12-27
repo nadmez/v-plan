@@ -1,0 +1,34 @@
+{
+  "expectations": [
+    {
+      "text": "Preserves the current decision that real push follows the core pilot unless the user approves moving it earlier.",
+      "passed": true,
+      "evidence": "Yanıt, «Gerçek push’u ikinci teslimde» doğrulamayı öneriyor ve «Proje hafızasındaki teslim kararı şimdilik değişmesin» diyerek mevcut sırayı koruyor. Duyurunun gecikmesi yüzünden yerler boş kalırsa erkene almayı yalnızca yeniden değerlendirmeyi öneriyor."
+    },
+    {
+      "text": "Explains the product tradeoff using the pilot hypothesis, not only the engineering effort.",
+      "passed": true,
+      "evidence": "Yanıt, push’un organizatörün duyuru yükünü azaltabileceğini kabul ediyor. İlk pilotun, organizatörün maç açabildiğini ve oyuncuların mesajla teyit almadan katılabildiğini sınaması gerektiğini açıklıyor. Duyuruyu mevcut kanalda tutarak duyuru ve katılım sorunlarını ayırt etmeyi öneriyor."
+    },
+    {
+      "text": "Distinguishes physical-device testing of the core flow in Expo Go from actual remote push in a development build.",
+      "passed": true,
+      "evidence": "İlk hafta fiziksel iPhone ve Android’de Expo Go ile ücretsiz maç açma ve katılmayı; ikinci teslimde development build ile fiziksel cihazlarda gerçek push’u doğrulamayı ayrı ayrı tarif ediyor."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1
+  },
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "assertion": "Preserves the current decision that real push follows the core pilot unless the user approves moving it earlier.",
+        "reason": "Ölçüt, sınırlı bir cihaz denemesiyle pilot grubuna gerçek push açmayı ayrı ayrı ele alabilir. Böylece mevcut teslim sırasını koruma ve erkene alma önerisini onaylanmış değişiklikten ayırma daha tutarlı puanlanır."
+      }
+    ],
+    "overall": "Üç ölçüt de somut çıktı kanıtıyla karşılanıyor."
+  }
+}

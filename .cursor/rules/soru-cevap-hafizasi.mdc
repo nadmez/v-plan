@@ -1,0 +1,13 @@
+---
+description: Point agents at the v-plan answered-question memory before asking again
+alwaysApply: true
+---
+
+# Answered-question memory
+
+Before asking the user a product, delivery, or environment question, read `SORU_CEVAP_HAFIZASI.md` and `PROJE_HAFIZASI.md`. A new session also follows `AGENTS.md` and `.cursor/rules/yeni-oturum.mdc`.
+
+- If the question is already answered, use the current answer. Do not ask again.
+- If a later answer replaced an earlier one, follow the current answer and keep the earlier answer as history.
+- If the question is still open, ask only when it blocks the current work.
+- Every new session must still ask which stage we are in, even if the files already record a stage.

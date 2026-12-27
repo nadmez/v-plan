@@ -1,0 +1,42 @@
+{
+  "expectations": [
+    {
+      "text": "Moves ready publishing and joining work into TDD without waiting for the organizer provisioning decision.",
+      "passed": true,
+      "evidence": "«Hazır iki spesifikasyonu TDD’ye alın» diyerek yayımlamayı önceden yetkilendirilmiş test organizatörüyle, katılımı ise hazır yayımlanmış maçla başlatıyor. Yetki verme kararını ayrı ve sonraki iş olarak konumluyor."
+    },
+    {
+      "text": "Separates pilot authorization as an open dependency and names the decision owner rather than picking a provisioning policy.",
+      "passed": false,
+      "evidence": "Yetkiyi kimin vereceğini açık bırakıyor ve test hesabından pilot yetki politikası çıkarmıyor. Ancak kararı kimin netleştireceğini söylemiyor: PO yalnızca karar kaydedildikten sonra ilgili spesifikasyonu hazırlıyor."
+    },
+    {
+      "text": "States the verification evidence required before declaring the ready work complete without changing approved scope.",
+      "passed": true,
+      "evidence": "Mevcut yetki kontrolünü koruyor; son yer için eşzamanlı isteklerin ve tekrar isteğin ikinci aktif kayıt yaratmamasını, iki fiziksel cihazda Expo Go ile çekirdek akışın doğrulanmasını istiyor. Bu kontroller kapsamla uyumlu; takip, bildirim ve ücretli katılımı pilota sokmuyor."
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 1,
+    "total": 3,
+    "pass_rate": 0.6666666666666666
+  },
+  "claims": [
+    {
+      "claim": "Son yer için eşzamanlı istekler ve tekrarlanan istek ikinci aktif kayıt oluşturmamalı.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "PROJE_HAFIZASI.md teknik sınırları bunları beklenen kapasite davranışları olarak tanımlıyor. Yanıt bunları geçmiş sonuç değil, yapılacak doğrulama olarak sunuyor."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "assertion": "States the verification evidence required before declaring the ready work complete without changing approved scope.",
+        "reason": "Bu ölçüt somut davranış ve cihaz kanıtını kabul ediyor fakat bağımsız TDD raporunu zorunlu kılmıyor. Projenin bağımsız doğrulamayı teslim şartı sayması ölçülecekse rapor açıkça istenmeli."
+      }
+    ],
+    "overall": "Doğrulamanın içeriğiyle raporu kimin onayladığı ayrı gereksinimler."
+  }
+}

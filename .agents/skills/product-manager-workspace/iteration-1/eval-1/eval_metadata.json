@@ -1,0 +1,10 @@
+{
+  "eval_id": 1,
+  "eval_name": "pilot-scope-and-real-push-timing",
+  "prompt": "Organizatörler için cazip olur diye düşünüyorum: takip ve gerçek push'u ilk pilota çeksek mi? İlk haftadan telefondan denemek istiyorum. v-plan açısından değerlendir.",
+  "assertions": [
+    "Preserves the current decision that real push follows the core pilot unless the user approves moving it earlier.",
+    "Explains the product tradeoff using the pilot hypothesis, not only the engineering effort.",
+    "Distinguishes physical-device testing of the core flow in Expo Go from actual remote push in a development build."
+  ]
+}

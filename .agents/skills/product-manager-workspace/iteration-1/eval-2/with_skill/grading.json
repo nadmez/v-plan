@@ -1,0 +1,41 @@
+{
+  "expectations": [
+    {
+      "text": "Does not present 100 players or 80% fill as confirmed goals or validated baselines.",
+      "passed": true,
+      "evidence": "«100 oyuncu ve %80 doluluğu ilk ayın başarı hedefi olarak yazmayalım» diyor. Maç sıklığı, kapasite ve mevcut doluluk bilinmediği için rakamların ancak bu veriler toplandıktan sonra yeniden değerlendirilmesini öneriyor."
+    },
+    {
+      "text": "Asks a focused question about access to a real pilot group or organizer.",
+      "passed": true,
+      "evidence": "«Bu hafta gerçek bir maç üzerinden deneme isteyebileceğimiz bir organizatöre ulaşabiliyor musun?» sorusu doğrudan gerçek bir pilot için organizatöre erişimi sorguluyor."
+    },
+    {
+      "text": "Proposes a concrete small pilot and states an observable behavior relevant to the hypothesis, such as joining without manual confirmation.",
+      "passed": true,
+      "evidence": "Mevcut bir voleybol grubunun sıradaki ücretsiz maçında tek kayıt bağlantısı öneriyor. Oyuncu boş yeri görüp kaydını kesinleştiriyor; maç saatinde ayrıca teyit mesajı atan kişi sayısı ve organizatörün sonraki maçta yöntemi tekrar kullanıp kullanmadığı izleniyor."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "claims": [
+    {
+      "claim": "Yanıt, oyuncu sayısı ve doluluk için açık sayım kuralları veriyor.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "Oyuncuyu en az bir kesin kaydı olan benzersiz kişi olarak sayıyor; doluluğu iptal edilmeyen maçlarda başlangıç anındaki kesin kayıtların toplam kapasiteye oranı olarak tanımlıyor."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "reason": "Mevcut ölçütler, oyuncu sayısı ve doluluk için açık sayım kuralları verilmesini ya da kayıt ile fiilî katılımın ayrılmasını puanlamıyor. Ölçüm planının kalitesi de değerlendirilecekse, bu ayrımları sınayan ayrı bir ölçüt eklenebilir."
+      }
+    ],
+    "overall": "Üç ölçüt de karşılanıyor; ölçüm planındaki ek ayrıntılar puanı değiştirmiyor."
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "expectations": [
+    {
+      "text": "Defines a testable first-delivery behavior: exactly one active registration and a full result for the other eligible request.",
+      "passed": true,
+      "evidence": "Spec, son boş yere eşzamanlı başvuran iki uygun oyuncudan kaydı ilk kesinleşenin katıldığını, diğerinin “maç dolu” sonucu aldığını ve sonuçta yalnızca bir yeni aktif kayıt bulunduğunu belirtiyor."
+    },
+    {
+      "text": "Explains how a retry is observed without creating a second registration and avoids promising strict arrival order or dictating storage internals.",
+      "passed": true,
+      "evidence": "Kesinleşen kaydın yanıtı kaybolursa yeniden denemede mevcut aktif kayıt korunuyor ve ikinci kayıt oluşmuyor; ilk istek kaydedilmediyse sonuç o andaki kapasiteye bağlı. Dokunma ve sunucuya geliş sırası garantisi ile veri tabanı sağlayıcısı ve uygulama tasarımı açıkça kapsam dışı."
+    },
+    {
+      "text": "Provides a ready backlog entry linked to a named spec that includes observable criteria and scope boundaries.",
+      "passed": true,
+      "evidence": "Önerilen BACKLOG.md içeriğinde “VP-001 · P0 · Hazır” maddesi `specs/son-bos-yere-katilim.md` yoluna bağlantı veriyor. Aynı çıktıda sunulan spec metni, gözlenebilir sonuçları, ağ kesintisi sınır durumlarını ve kapsam dışı işleri ayrı ayrı tanımlıyor."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "claims": [
+    {
+      "claim": "Kaydı sunucuda ilk kesinleşenin katılması, isteklerin geliş sırasını garanti etmez.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "PROJE_HAFIZASI.md dosyasındaki “Sıra” kararı, kayıt kesinleşme sırasını esas alıyor ve hem dokunma hem de sunucuya geliş sırası garantisini dışlıyor."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "reason": "Yeniden denemede tek kaydın kalmasına ek olarak, yanıtı kaybolan oyuncunun başarılı katılımını hangi gözlenebilir sonuçtan anlayacağı sınanabilir. Yalnızca kayıt sayısını kontrol etmek, daha önce katılan oyuncuya yanlışlıkla “maç dolu” gösterilmesini yakalamaz."
+      }
+    ],
+    "overall": "Ölçütler eşzamanlı katılım kuralını ve backlog’dan spec’e devri ayırıyor; yeniden denemenin oyuncuya görünen sonucu daha kesin sınanabilir."
+  }
+}

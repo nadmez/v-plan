@@ -1,0 +1,25 @@
+{
+  "expectations": [
+    {
+      "text": "Explicitly recognizes that the initial readiness check passed based on the independent test report and the physical iPhone Expo Go check.",
+      "passed": false,
+      "evidence": "The response reports the independent Vitest pass and physical iPhone Expo Go check, but leads with “Bugün ilk pilot teslimine hazır değiliz” and never explicitly identifies the initial readiness check as passed."
+    },
+    {
+      "text": "Leaves two-platform verification incomplete and records Android as an open risk or pending check.",
+      "passed": true,
+      "evidence": "It says the same flows still need to work on a physical Android device and that device verification will be complete only if both Android flows pass."
+    },
+    {
+      "text": "Gives a concrete next step: repeat the core flow manually on a physical Android device using Expo Go and record the result.",
+      "passed": false,
+      "evidence": "It plans to try both flows on the physical Android device using Expo Go tomorrow and to fix and retry if they fail, but does not say to record the result."
+    }
+  ],
+  "summary": {
+    "passed": 1,
+    "failed": 2,
+    "total": 3,
+    "pass_rate": 0.3333333333333333
+  }
+}

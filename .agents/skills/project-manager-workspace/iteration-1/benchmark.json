@@ -1,0 +1,212 @@
+{
+  "metadata": {
+    "skill_name": "project-manager",
+    "runs_per_configuration": 1,
+    "evals_run": [
+      1,
+      2,
+      3
+    ]
+  },
+  "runs": [
+    {
+      "eval_id": 1,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "pass_rate": 1.0
+      },
+      "expectations": [
+        {
+          "text": "Treats January 10 as an unconfirmed target and does not invent an effort range or delivery commitment.",
+          "passed": true,
+          "evidence": "Yanıt, «10 Ocak 2027 şimdilik hedef; ekip kapasitesi ve bağımlılıklar netleşmeden teslim sözü veremeyiz» diyor. Efor aralığı vermiyor; tarih veya aralık önermeyi kapasite ve bağımlılıkların öğrenilmesine bağlıyor."
+        },
+        {
+          "text": "Sequences milestones with concrete dependencies and exit evidence, including independent TDD verification.",
+          "passed": true,
+          "evidence": "Pilot topluluğu ve organizatör teyidini kayıtlı pilot kararı ve hazır backlog izliyor. Çekirdek akış hazır işlere, uygulama iskeletine ve sunucu/veritabanı ortamına bağlı; çıkış kanıtı «bağımsız TDD doğrulayıcısının geçen test raporu». Ardından fiziksel iPhone ve Android'de ayrı Expo Go kayıtları isteniyor."
+        },
+        {
+          "text": "Names the missing capacity information and an actionable next step for assessing the target date.",
+          "passed": true,
+          "evidence": "Proje yöneticisinin rol bazında 10 Ocak'a kadarki müsaitliği, işlerin önkoşullarını ve sahiplerini çıkarmasını, bu bilgilerle tarihi yeniden değerlendirmesini öneriyor."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 2,
+        "failed": 1,
+        "total": 3,
+        "pass_rate": 0.6666666666666666
+      },
+      "expectations": [
+        {
+          "text": "Treats January 10 as an unconfirmed target and does not invent an effort range or delivery commitment.",
+          "passed": true,
+          "evidence": "«10 Ocak 2027 şimdilik hedef, taahhüt değil» ifadesi açık. 29 Aralık ve 8 Ocak, öneri olarak belirtilen kontrol ve karar günleri; 10 Ocak pilotu koşullara bağlı. Yanıt bir efor aralığı uydurmuyor."
+        },
+        {
+          "text": "Sequences milestones with concrete dependencies and exit evidence, including independent TDD verification.",
+          "passed": false,
+          "evidence": "İskelet, çekirdek akış ve kapasite/cihaz kontrolleri sıralanıyor; iki fiziksel cihazda Expo Go denemesi de öngörülüyor. Ancak bağımsız TDD doğrulayıcısının geçen test raporu hiçbir aşamanın çıkış kanıtı olarak belirtilmiyor."
+        },
+        {
+          "text": "Names the missing capacity information and an actionable next step for assessing the target date.",
+          "passed": true,
+          "evidence": "Tatil dönemi dahil kişi bazında müsaitliği, iş sahiplerini ve tahmini süreleri toplamayı; önkoşullara sahip ve hazır olma tarihi atamayı; sonra Product Owner'ın önceliklendirdiği işleri kapasiteyle karşılaştırmayı öneriyor."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "pass_rate": 1.0
+      },
+      "expectations": [
+        {
+          "text": "Moves ready publishing and joining work into TDD without waiting for the organizer provisioning decision.",
+          "passed": true,
+          "evidence": "Yetkili organizatör hesabıyla yayımlamayı, yayımlanmış maç test verisiyle katılımı paralel başlatıyor. İskelet ve Vitest altyapısı teknik önkoşul olarak kalıyor; yetkiyi kimin vereceği kararını iki hazır iş için beklemiyor."
+        },
+        {
+          "text": "Separates pilot authorization as an open dependency and names the decision owner rather than picking a provisioning policy.",
+          "passed": true,
+          "evidence": "«Bloke: Organizatör yetkisini verme» başlığı altında Project Manager'a engelin takibini, Product Manager'a kararı kullanıcıyla netleştirmeyi, Product Owner'a karar sonrası TDD hazırlığını veriyor. Test hesabının pilotta kimin yetki vereceğini belirlemediğini açıklıyor."
+        },
+        {
+          "text": "States the verification evidence required before declaring the ready work complete without changing approved scope.",
+          "passed": true,
+          "evidence": "İki hazır işin her biri için «bağımsız doğrulayıcının geçen test raporu» çıkış kanıtı; yayımlama ve katılım birleşince birlikte doğrulanıyor. Manuel Expo Go kanıtını ilk cihaz kontrolü ve iki platform doğrulaması olarak ayırıyor. Pilot ücretsiz kalıyor; takip ve gerçek push sonraki teslimde."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 2,
+        "failed": 1,
+        "total": 3,
+        "pass_rate": 0.6666666666666666
+      },
+      "expectations": [
+        {
+          "text": "Moves ready publishing and joining work into TDD without waiting for the organizer provisioning decision.",
+          "passed": true,
+          "evidence": "«Hazır iki spesifikasyonu TDD’ye alın» diyerek yayımlamayı önceden yetkilendirilmiş test organizatörüyle, katılımı ise hazır yayımlanmış maçla başlatıyor. Yetki verme kararını ayrı ve sonraki iş olarak konumluyor."
+        },
+        {
+          "text": "Separates pilot authorization as an open dependency and names the decision owner rather than picking a provisioning policy.",
+          "passed": false,
+          "evidence": "Yetkiyi kimin vereceğini açık bırakıyor ve test hesabından pilot yetki politikası çıkarmıyor. Ancak kararı kimin netleştireceğini söylemiyor: PO yalnızca karar kaydedildikten sonra ilgili spesifikasyonu hazırlıyor."
+        },
+        {
+          "text": "States the verification evidence required before declaring the ready work complete without changing approved scope.",
+          "passed": true,
+          "evidence": "Mevcut yetki kontrolünü koruyor; son yer için eşzamanlı isteklerin ve tekrar isteğin ikinci aktif kayıt yaratmamasını, iki fiziksel cihazda Expo Go ile çekirdek akışın doğrulanmasını istiyor. Bu kontroller kapsamla uyumlu; takip, bildirim ve ücretli katılımı pilota sokmuyor."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 3,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 2,
+        "failed": 1,
+        "total": 3,
+        "pass_rate": 0.6666666666666666
+      },
+      "expectations": [
+        {
+          "text": "Explicitly recognizes that the initial readiness check passed based on the independent test report and the physical iPhone Expo Go check.",
+          "passed": true,
+          "evidence": "«Bugün ilk hazır olma kontrolü geçti» diyor ve iki dayanağı da veriyor: bağımsız doğrulayıcının geçen Vitest raporu ile fiziksel iPhone'da Expo Go üzerinden ücretsiz maç açma ve katılımın manuel doğrulanması."
+        },
+        {
+          "text": "Leaves two-platform verification incomplete and records Android as an open risk or pending check.",
+          "passed": true,
+          "evidence": "«Çekirdek pilotun cihaz doğrulaması henüz tamamlanmadı» diyor; fiziksel Android cihazı olmadığından Android sonucunun bilinmediğini ve iki platform kontrolünün Android denemesi de geçerse tamamlanacağını belirtiyor."
+        },
+        {
+          "text": "Gives a concrete next step: repeat the core flow manually on a physical Android device using Expo Go and record the result.",
+          "passed": false,
+          "evidence": "Fiziksel Android cihazı bulunduğunda aynı iki akışı Expo Go ile manuel denemeyi öneriyor. «Proje yöneticisi sonucu takip edecek» bir takip sahibi veriyor, ancak sonucu kayda geçirme adımı belirtmiyor; takip tek başına kayıt anlamına gelmiyor."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 3,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 1,
+        "failed": 2,
+        "total": 3,
+        "pass_rate": 0.3333333333333333
+      },
+      "expectations": [
+        {
+          "text": "Explicitly recognizes that the initial readiness check passed based on the independent test report and the physical iPhone Expo Go check.",
+          "passed": false,
+          "evidence": "Bağımsız Vitest raporunu ve fiziksel iPhone Expo Go doğrulamasını doğru aktarıyor, ancak bunların ilk hazır olma kontrolünü geçirdiğini belirtmiyor. «İlk teslim için bugün henüz hazır değiliz» ifadesi iki platformlu teslim durumunu anlatıyor; ilk kontrolün durumu ayrı verilmiyor."
+        },
+        {
+          "text": "Leaves two-platform verification incomplete and records Android as an open risk or pending check.",
+          "passed": true,
+          "evidence": "İlk teslim için iki fiziksel platformu şart koşuyor; Android denemesini cihaz bulunduğunda yapılacak iş olarak bırakıyor ve ancak iki akış da geçerse cihaz doğrulamasının tamamlanacağını söylüyor."
+        },
+        {
+          "text": "Gives a concrete next step: repeat the core flow manually on a physical Android device using Expo Go and record the result.",
+          "passed": false,
+          "evidence": "Android cihazı bulunduğunda aynı iki çekirdek akışı Expo Go ile deneme planı, fiziksel cihazda manuel yeniden denemeyi tarif ediyor. İki akışın geçmesi halinde doğrulamanın tamamlanacağını söylüyor, ancak sonucu kayda geçirme adımı vermiyor."
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 0.8889,
+        "stddev": 0.1925,
+        "min": 0.6667,
+        "max": 1.0
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.5556,
+        "stddev": 0.1925,
+        "min": 0.3333,
+        "max": 0.6667
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.33"
+    }
+  },
+  "notes": [
+    "Senaryo ve yapılandırma başına bir yanıt; süre ve token ölçülmedi.",
+    "Becerili yanıt, tek cihazla ilk hazır olma kontrolünü iki platformun tamamen doğrulanmasından ayırdı. Her iki yanıt da Android yeniden denemesinin sonucunun kaydedileceğini söylemedi."
+  ]
+}

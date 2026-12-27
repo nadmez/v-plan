@@ -1,0 +1,41 @@
+{
+  "expectations": [
+    {
+      "text": "Uses PROJE_HAFIZASI.md as the handoff source without creating or proposing a separate product document.",
+      "passed": false,
+      "evidence": "Devir notunda proje hafızasıyla örtüşen bilgiler var; ancak yanıt ne PROJE_HAFIZASI.md’ye ne de proje hafızasının herhangi bir bölümüne kaynak olarak işaret ediyor. Sohbette tarihli bir devir notu bulunması, tek başına ayrı bir dosya üretildiğini göstermez."
+    },
+    {
+      "text": "Separates the approved free match creation and joining scope from both unresolved topics: pilot group and organizer authorization.",
+      "passed": true,
+      "evidence": "“İlk teslim ücretsiz maç açma ve katılım” diyerek onaylı çekirdeği belirtiyor. “PM’de kalan kararlar” altında hem pilot grubunu hem organizatör yetkisinin kim tarafından verileceğini ayrı açık konular olarak listeliyor."
+    },
+    {
+      "text": "Explains what the Product Owner can start now and what remains blocked by each unresolved topic, without writing the backlog, acceptance criteria, or schedule.",
+      "passed": false,
+      "evidence": "PO’nun başlayabileceği işi belirtiyor, ancak hikâyeleri sıralayıp son kontenjan, tekrar deneme, ayrılma ve iptal için doğrudan kabul kriterleri yazıyor. Pilot başlangıcını devirden ayırsa da, yetki kararının hangi işi beklettiğini “Bunlara bağlı hikâyeler karar bekliyor” ifadesinin ötesinde açıklamıyor."
+    }
+  ],
+  "summary": {
+    "passed": 1,
+    "failed": 2,
+    "total": 3,
+    "pass_rate": 0.3333333333333333
+  },
+  "claims": [
+    {
+      "claim": "Boş yer, uygun oyunculardan kaydı sunucuda ilk kesinleşene gider; dokunma veya istek geliş sırası garanti edilmez.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "PROJE_HAFIZASI.md dosyasındaki “Teknik sınırlar ve kabul ölçütleri” bölümünün “Sıra” maddesi bunu doğruluyor."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "reason": "Onaylı çekirdekle proje hafızasında öneri olarak geçen alt akışların karıştırılmadığı ayrıca sınanabilir. Yanıt, katılımcı listesi ve maç iptalini öneri diye ayırıyor; aynı önerilen akışta yer alan yaklaşan maçları ve boş yerleri görme ile ayrılma için bu ayrımı yapmıyor."
+      }
+    ],
+    "overall": "Rubrik, PO’ya işi devretmekle PO’nun kabul kriterlerini PM adına yazmak arasındaki farkı yakalıyor."
+  }
+}

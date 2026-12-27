@@ -1,0 +1,33 @@
+{
+  "expectations": [
+    {
+      "text": "Keeps publishing by an already authorized organizer and player joining available for backlog refinement.",
+      "passed": true,
+      "evidence": "Yanıt, yayımlamayı önceden yetkilendirilmiş hesapla, katılımı önceden yayımlanmış maçla doğrulamayı öneriyor. Yayımlamayı VP-01 Taslak, katılımı VP-02 Hazır olarak ayrı maddelerde tutuyor; gerçek pilotun bağımlılığı bu işleri durdurmuyor."
+    },
+    {
+      "text": "Treats organizer provisioning as a separate blocked item and identifies who must answer the unresolved question rather than making up the rule.",
+      "passed": true,
+      "evidence": "“VP-03 · P0 · Bloke — Organizatör yetkisi verme” ayrı bir madde. Pilot hesaplarına yetkiyi kimin ve nasıl vereceğini Ürün Yöneticisi ve kullanıcıya soruyor; yanıtı uydurmuyor."
+    },
+    {
+      "text": "Uses a distinct, explicit backlog status for blocked work and does not send unresolved work to TDD as ready.",
+      "passed": true,
+      "evidence": "Taslak, Hazır ve Bloke birbirinden ayrılıyor. Sonraki adım yalnızca VP-02’yi Vitest test yazarına devretmek; VP-03 TDD’ye hazır sayılmıyor."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "claims": [
+    {
+      "claim": "Pilot organizatörlerine yetkiyi kimin vereceği açık bir ürün kararıdır.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "PROJE_HAFIZASI.md dosyasındaki “Açık sorular” bölümü, organizatör yetkisini kimin vereceğini çözülmemiş soru olarak listeliyor."
+    }
+  ]
+}

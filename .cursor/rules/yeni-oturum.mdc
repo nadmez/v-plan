@@ -1,0 +1,17 @@
+---
+description: Boot every new v-plan session, ask which stage we are in, then continue from that stage
+alwaysApply: true
+---
+
+# New session boot
+
+This rule applies to every stage and every new session. A stage may need more than one session.
+
+At the start of work in this repo:
+
+1. Read `AGENTS.md`, then `PROJE_HAFIZASI.md`, `SORU_CEVAP_HAFIZASI.md`, `BACKLOG.md`, and `TESLIM_PLANI.md`.
+2. Summarize the recorded status.
+3. Ask the user which stage we are in. Do not start implementation, specs, or TDD until the user answers.
+4. Continue according to the stage the user names. Do not recreate the plan.
+5. Do not re-ask a product, delivery, or environment question already answered in `SORU_CEVAP_HAFIZASI.md`.
+6. Record new answers, evidence, and stage results in the files named in `PROJE_HAFIZASI.md` → **Yeni oturum**.

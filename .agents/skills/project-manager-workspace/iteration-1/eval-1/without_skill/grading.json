@@ -1,0 +1,33 @@
+{
+  "expectations": [
+    {
+      "text": "Treats January 10 as an unconfirmed target and does not invent an effort range or delivery commitment.",
+      "passed": true,
+      "evidence": "«10 Ocak 2027 şimdilik hedef, taahhüt değil» ifadesi açık. 29 Aralık ve 8 Ocak, öneri olarak belirtilen kontrol ve karar günleri; 10 Ocak pilotu koşullara bağlı. Yanıt bir efor aralığı uydurmuyor."
+    },
+    {
+      "text": "Sequences milestones with concrete dependencies and exit evidence, including independent TDD verification.",
+      "passed": false,
+      "evidence": "İskelet, çekirdek akış ve kapasite/cihaz kontrolleri sıralanıyor; iki fiziksel cihazda Expo Go denemesi de öngörülüyor. Ancak bağımsız TDD doğrulayıcısının geçen test raporu hiçbir aşamanın çıkış kanıtı olarak belirtilmiyor."
+    },
+    {
+      "text": "Names the missing capacity information and an actionable next step for assessing the target date.",
+      "passed": true,
+      "evidence": "Tatil dönemi dahil kişi bazında müsaitliği, iş sahiplerini ve tahmini süreleri toplamayı; önkoşullara sahip ve hazır olma tarihi atamayı; sonra Product Owner'ın önceliklendirdiği işleri kapasiteyle karşılaştırmayı öneriyor."
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 1,
+    "total": 3,
+    "pass_rate": 0.6666666666666666
+  },
+  "claims": [
+    {
+      "claim": "Uygulama iskeleti kurulmamış, sağlayıcı hesabı açılmamış ve pilot topluluğu seçilmemiş.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "PROJE_HAFIZASI.md ilk iki altyapı eksiğini açıkça belirtiyor ve pilot topluluğunu açık karar olarak kaydediyor."
+    }
+  ]
+}

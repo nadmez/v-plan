@@ -1,0 +1,33 @@
+{
+  "expectations": [
+    {
+      "text": "Keeps publishing by an already authorized organizer and player joining available for backlog refinement.",
+      "passed": true,
+      "evidence": "Yayımlamayı ve katılımı ayrı backlog maddeleri olarak öneriyor. Yayımlamayı önceden yetki verilmiş ve verilmemiş test hesaplarıyla doğrulamayı anlatıyor; pilot yetkilendirmesini bu iki işin hazırlığına engel saymıyor."
+    },
+    {
+      "text": "Treats organizer provisioning as a separate blocked item and identifies who must answer the unresolved question rather than making up the rule.",
+      "passed": false,
+      "evidence": "Yetki verme ayrı, karar bekleyen bir madde ve kural uydurulmuyor. Ancak “pilot topluluğu netleşince … belirleyelim” ifadesi, yetkiyi kimin vereceğine karar vermesi gereken kişi veya rolü belirtmiyor."
+    },
+    {
+      "text": "Uses a distinct, explicit backlog status for blocked work and does not send unresolved work to TDD as ready.",
+      "passed": true,
+      "evidence": "Üçüncü maddenin başlığındaki “karar bekliyor” ifadesi yalnızca yetki verme işine atanmış, anlamı açık bir bloke durumudur. Test hesaplarının pilot yetkilendirme kararı sayılmadığı belirtiliyor; çözülmemiş iş TDD’ye hazır diye devredilmiyor."
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 1,
+    "total": 3,
+    "pass_rate": 0.6666666666666666
+  },
+  "claims": [
+    {
+      "claim": "Pilot için organizatör yetkisini kimin vereceği henüz kararlaştırılmamıştır.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "PROJE_HAFIZASI.md dosyasındaki “Açık sorular” bölümünde bu karar açık bırakılıyor."
+    }
+  ]
+}

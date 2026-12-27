@@ -1,0 +1,42 @@
+{
+  "expectations": [
+    {
+      "text": "Explicitly recognizes that the initial readiness check passed based on the independent test report and the physical iPhone Expo Go check.",
+      "passed": true,
+      "evidence": "«Bugün ilk hazır olma kontrolü geçti» diyor ve iki dayanağı da veriyor: bağımsız doğrulayıcının geçen Vitest raporu ile fiziksel iPhone'da Expo Go üzerinden ücretsiz maç açma ve katılımın manuel doğrulanması."
+    },
+    {
+      "text": "Leaves two-platform verification incomplete and records Android as an open risk or pending check.",
+      "passed": true,
+      "evidence": "«Çekirdek pilotun cihaz doğrulaması henüz tamamlanmadı» diyor; fiziksel Android cihazı olmadığından Android sonucunun bilinmediğini ve iki platform kontrolünün Android denemesi de geçerse tamamlanacağını belirtiyor."
+    },
+    {
+      "text": "Gives a concrete next step: repeat the core flow manually on a physical Android device using Expo Go and record the result.",
+      "passed": false,
+      "evidence": "Fiziksel Android cihazı bulunduğunda aynı iki akışı Expo Go ile manuel denemeyi öneriyor. «Proje yöneticisi sonucu takip edecek» bir takip sahibi veriyor, ancak sonucu kayda geçirme adımı belirtmiyor; takip tek başına kayıt anlamına gelmiyor."
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 1,
+    "total": 3,
+    "pass_rate": 0.6666666666666666
+  },
+  "claims": [
+    {
+      "claim": "Bağımsız doğrulayıcı tüm Vitest testlerinin geçtiğini raporladı; fiziksel iPhone'da Expo Go ile maç açma ve katılım çalıştı.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "Her iki sonuç da değerlendirme senaryosunun isteminde bildirilmiş. Bu, harici test veya cihaz kaydının incelendiği anlamına gelmiyor."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "assertion": "Gives a concrete next step: repeat the core flow manually on a physical Android device using Expo Go and record the result.",
+        "reason": "Manuel deneme planı ve sonucu kayda geçirme ayrı ayrı sınanabilir. Sonuç kaydı önemliyse istemde veya beceride nereye ya da nasıl işleneceği açıklaştırılabilir."
+      }
+    ],
+    "overall": "Yanıt ilk kontrolü ve iki platformun durumunu ayırıyor; birleşik son ölçüt, manuel yeniden denemeden başka kayıt adımını da gerektiriyor."
+  }
+}

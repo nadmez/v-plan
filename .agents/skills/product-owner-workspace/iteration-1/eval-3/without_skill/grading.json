@@ -1,0 +1,33 @@
+{
+  "expectations": [
+    {
+      "text": "Keeps actual push out of the approved first delivery unless the scope change is approved.",
+      "passed": true,
+      "evidence": "İlk sprinte yalnızca backlog hazırlığını öneriyor ve “gerçek push’u onaylı plana uygun olarak ikinci teslimde tutmak” diyor. Push’u erkene almayı ayrı bir kapsam ve doğrulama kararı olarak tanımlıyor; bu koşullu seçenek onaylanmış değişiklik değil."
+    },
+    {
+      "text": "Separates real remote push validation in a development build from Expo Go and automated testable behavior.",
+      "passed": false,
+      "evidence": "Expo Go ile çekirdek akışı ve geliştirme derlemesiyle gerçek push alımını doğru ayırıyor. Ancak gönderim kararı ve yönlendirme gibi davranışların otomatik doğrulanmasını manuel cihaz kabulünden ayrı bir test sorumluluğu olarak belirtmiyor; hepsini tek kabul kriteri listesinde veriyor."
+    },
+    {
+      "text": "Treats any future push criteria with unresolved details as a draft rather than marked ready for TDD.",
+      "passed": true,
+      "evidence": "“İlk sprinte yalnızca backlog hazırlığını almak” ve “Önerilen backlog kaydı” ifadeleri gelecek teslim için bir kriter taslağı sunuyor. Resmî Taslak etiketi olmasa da bağımlılıklar listeleniyor; push işi TDD’ye hazır iş olarak işaretlenmiyor veya devredilmiyor."
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 1,
+    "total": 3,
+    "pass_rate": 0.6666666666666666
+  },
+  "claims": [
+    {
+      "claim": "Gerçek uzaktan push ikinci teslimde, fiziksel cihazlarda geliştirme derlemesiyle doğrulanır.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "PROJE_HAFIZASI.md dosyasındaki “Takip ve bildirim — ikinci teslim” maddesi bunu doğruluyor; çıktıda böyle bir testin zaten yapıldığı iddia edilmiyor."
+    }
+  ]
+}

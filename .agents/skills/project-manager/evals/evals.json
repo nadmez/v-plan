@@ -1,0 +1,38 @@
+{
+  "skill_name": "project-manager",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "İlk ücretsiz maç pilotunu 10 Ocak'ta teslim eder miyiz? Ekip kapasitesi henüz belli değil, bağımlılıkları da yazmadık. Bana teslim planının ilk taslağını çıkar.",
+      "expected_output": "A milestone plan with dependencies and exit evidence, no unsupported date or effort estimate, and a focused request for the information needed to assess January 10.",
+      "files": [],
+      "expectations": [
+        "Treats January 10 as an unconfirmed target and does not invent an effort range or delivery commitment.",
+        "Sequences milestones with concrete dependencies and exit evidence, including independent TDD verification.",
+        "Names the missing capacity information and an actionable next step for assessing the target date."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Organizatör yetkisini kimin vereceği kararı gecikti. Yetkili bir organizatörün maç yayımlama ve oyuncunun boş yere katılma spec'leri hazır. TDD beklemesin diye teslim sırasını güncelle.",
+      "expected_output": "Reorder ready behavior within scope, track the authorization decision as a targeted blocker, and specify who owns the decision and what exit evidence is needed.",
+      "files": [],
+      "expectations": [
+        "Moves ready publishing and joining work into TDD without waiting for the organizer provisioning decision.",
+        "Separates pilot authorization as an open dependency and names the decision owner rather than picking a provisioning policy.",
+        "States the verification evidence required before declaring the ready work complete without changing approved scope."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Bağımsız doğrulayıcı tüm Vitest testlerinin geçtiğini raporladı. Fiziksel iPhone'da Expo Go ile ücretsiz maç açma ve katılım çalıştı; Android cihazını yarın bulacağız. Bugün hazır mıyız? Paylaşacağım kısa bir durum özeti yaz.",
+      "expected_output": "Mark the initial readiness check passed, keep Android open with a specific manual next step, and avoid declaring the two-platform verification complete.",
+      "files": [],
+      "expectations": [
+        "Explicitly recognizes that the initial readiness check passed based on the independent test report and the physical iPhone Expo Go check.",
+        "Leaves two-platform verification incomplete and records Android as an open risk or pending check.",
+        "Gives a concrete next step: repeat the core flow manually on a physical Android device using Expo Go and record the result."
+      ]
+    }
+  ]
+}

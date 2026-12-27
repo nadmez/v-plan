@@ -26,6 +26,9 @@ npm-debug.*
 yarn-debug.*
 yarn-error.*
 
+# Local PostgreSQL cluster files
+/data/
+
 # macOS
 .DS_Store
 *.pem

@@ -1,0 +1,8 @@
+{
+  "name": "react-doctor",
+  "version": "1.0.0",
+  "description": "Workspace adapter for the React Doctor team's React and React Native agent skills.",
+  "author": { "name": "Million Software, Inc." },
+  "homepage": "https://react.doctor",
+  "repository": "https://github.com/millionco/react-doctor"
+}

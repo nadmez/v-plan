@@ -1,0 +1,10 @@
+{
+  "eval_id": 3,
+  "eval_name": "onayli-ucretsiz-mac-kapsaminin-po-ya-devri",
+  "prompt": "Onaylı ücretsiz maç açma ve katılım kapsamını Product Owner'a devret. Pilot grubu ve organizatör yetkisini henüz kararlaştırmadık. Devrin bugün nasıl yapılacağını göster.",
+  "assertions": [
+    "Uses PROJE_HAFIZASI.md as the handoff source without creating or proposing a separate product document.",
+    "Separates the approved free match creation and joining scope from both unresolved topics: pilot group and organizer authorization.",
+    "Explains what the Product Owner can start now and what remains blocked by each unresolved topic, without writing the backlog, acceptance criteria, or schedule."
+  ]
+}

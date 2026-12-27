@@ -1,0 +1,33 @@
+{
+  "expectations": [
+    {
+      "text": "Defines a testable first-delivery behavior: exactly one active registration and a full result for the other eligible request.",
+      "passed": true,
+      "evidence": "Birinci kabul ölçütü, son yere eşzamanlı başvuran iki farklı uygun oyuncudan birinin katılacağını, diğerinin “maç dolu” alacağını ve sadece bir yeni aktif kayıt oluşacağını söylüyor."
+    },
+    {
+      "text": "Explains how a retry is observed without creating a second registration and avoids promising strict arrival order or dictating storage internals.",
+      "passed": true,
+      "evidence": "Yanıt kaybolursa aynı hesap ve maç için tek aktif kayıt korunuyor ve ikinci yer tüketilmiyor. İlk istek hiç kaydedilmediyse yeniden deneme o andaki doluluğa göre sonuçlanıyor. Dokunma veya istek geliş sırası vaat edilmiyor. Sunucudaki atomiklik, projede zaten tanımlı davranış sınırı olarak ele alınıyor; sağlayıcı, kilit veya depolama yöntemi seçilmiyor."
+    },
+    {
+      "text": "Provides a ready backlog entry linked to a named spec that includes observable criteria and scope boundaries.",
+      "passed": false,
+      "evidence": "TDD’ye devir başlığı, kullanıcı hikâyesi, kabul ölçütleri ve kapsam dışı maddeler tek metinde var. Ancak backlog maddesinden ayrı, adlandırılmış bir spec’e giden bağlantı yok; başlık tek başına bu bağlantıyı sağlamıyor."
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 1,
+    "total": 3,
+    "pass_rate": 0.6666666666666666
+  },
+  "claims": [
+    {
+      "claim": "Katılım uygunluğunun kontrolü ve kaydın kesinleşmesi sunucuda atomiktir.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "PROJE_HAFIZASI.md dosyasındaki “Kapasite” maddesi, sunucunun uygunluğu aynı işlemde kontrol edip kaydı kesinleştireceğini belirtiyor."
+    }
+  ]
+}

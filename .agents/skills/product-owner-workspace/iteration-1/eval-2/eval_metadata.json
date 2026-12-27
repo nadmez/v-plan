@@ -1,0 +1,10 @@
+{
+  "eval_id": 2,
+  "eval_name": "publishing-and-joining-with-blocked-organizer-provisioning",
+  "prompt": "Maç yayımlama ve katılmayı backlog'a al. Organizatör yetkisini kimin vereceği belli değil. Bu yüzden ilk akışın tamamını bekletmeli miyiz?",
+  "assertions": [
+    "Keeps publishing by an already authorized organizer and player joining available for backlog refinement.",
+    "Treats organizer provisioning as a separate blocked item and identifies who must answer the unresolved question rather than making up the rule.",
+    "Uses a distinct, explicit backlog status for blocked work and does not send unresolved work to TDD as ready."
+  ]
+}

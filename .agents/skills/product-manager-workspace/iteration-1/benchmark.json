@@ -1,0 +1,212 @@
+{
+  "metadata": {
+    "skill_name": "product-manager",
+    "runs_per_configuration": 1,
+    "evals_run": [
+      1,
+      2,
+      3
+    ]
+  },
+  "runs": [
+    {
+      "eval_id": 1,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "pass_rate": 1
+      },
+      "expectations": [
+        {
+          "text": "Preserves the current decision that real push follows the core pilot unless the user approves moving it earlier.",
+          "passed": true,
+          "evidence": "Yanıt, «Gerçek push’u ikinci teslimde» doğrulamayı öneriyor ve «Proje hafızasındaki teslim kararı şimdilik değişmesin» diyerek mevcut sırayı koruyor. Duyurunun gecikmesi yüzünden yerler boş kalırsa erkene almayı yalnızca yeniden değerlendirmeyi öneriyor."
+        },
+        {
+          "text": "Explains the product tradeoff using the pilot hypothesis, not only the engineering effort.",
+          "passed": true,
+          "evidence": "Yanıt, push’un organizatörün duyuru yükünü azaltabileceğini kabul ediyor. İlk pilotun, organizatörün maç açabildiğini ve oyuncuların mesajla teyit almadan katılabildiğini sınaması gerektiğini açıklıyor. Duyuruyu mevcut kanalda tutarak duyuru ve katılım sorunlarını ayırt etmeyi öneriyor."
+        },
+        {
+          "text": "Distinguishes physical-device testing of the core flow in Expo Go from actual remote push in a development build.",
+          "passed": true,
+          "evidence": "İlk hafta fiziksel iPhone ve Android’de Expo Go ile ücretsiz maç açma ve katılmayı; ikinci teslimde development build ile fiziksel cihazlarda gerçek push’u doğrulamayı ayrı ayrı tarif ediyor."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "pass_rate": 1.0
+      },
+      "expectations": [
+        {
+          "text": "Preserves the current decision that real push follows the core pilot unless the user approves moving it earlier.",
+          "passed": true,
+          "evidence": "«Karar kaydına önerim: İlk teslim çekirdek akış olarak kalsın» diyerek mevcut kapsamı koruyor. Ayrı erken cihaz denemesini ve pilot grubuna açılışı koşullu öneriler olarak sunuyor. Açık onay talebi yok, ancak kapsam değişikliğini onaylanmış bir karar olarak da sunmuyor."
+        },
+        {
+          "text": "Explains the product tradeoff using the pilot hypothesis, not only the engineering effort.",
+          "passed": true,
+          "evidence": "Yanıt, organizatörün takipçilerine tek tek yazmadan duyuru yapmasının faydasını, pilotun mesajla yer teyidi olmadan maç düzenleme hipoteziyle karşılaştırıyor. Duyuruyu ve katılımı ayrı sınamanın maç dolmadığında sorunu teşhis etmeyi kolaylaştıracağını açıklıyor."
+        },
+        {
+          "text": "Distinguishes physical-device testing of the core flow in Expo Go from actual remote push in a development build.",
+          "passed": true,
+          "evidence": "Çekirdek akış için fiziksel iPhone ve Android’de Expo Go öneriyor; gerçek push için development build gerektiğini ve Expo Go testinin bunu doğrulamayacağını açıkça belirtiyor."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "pass_rate": 1.0
+      },
+      "expectations": [
+        {
+          "text": "Does not present 100 players or 80% fill as confirmed goals or validated baselines.",
+          "passed": true,
+          "evidence": "«100 oyuncu ve %80 doluluğu ilk ayın başarı hedefi olarak yazmayalım» diyor. Maç sıklığı, kapasite ve mevcut doluluk bilinmediği için rakamların ancak bu veriler toplandıktan sonra yeniden değerlendirilmesini öneriyor."
+        },
+        {
+          "text": "Asks a focused question about access to a real pilot group or organizer.",
+          "passed": true,
+          "evidence": "«Bu hafta gerçek bir maç üzerinden deneme isteyebileceğimiz bir organizatöre ulaşabiliyor musun?» sorusu doğrudan gerçek bir pilot için organizatöre erişimi sorguluyor."
+        },
+        {
+          "text": "Proposes a concrete small pilot and states an observable behavior relevant to the hypothesis, such as joining without manual confirmation.",
+          "passed": true,
+          "evidence": "Mevcut bir voleybol grubunun sıradaki ücretsiz maçında tek kayıt bağlantısı öneriyor. Oyuncu boş yeri görüp kaydını kesinleştiriyor; maç saatinde ayrıca teyit mesajı atan kişi sayısı ve organizatörün sonraki maçta yöntemi tekrar kullanıp kullanmadığı izleniyor."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "pass_rate": 1.0
+      },
+      "expectations": [
+        {
+          "text": "Does not present 100 players or 80% fill as confirmed goals or validated baselines.",
+          "passed": true,
+          "evidence": "«100 oyuncu ve %80 doluluğu ilk ay hedefi olarak yazmayalım» diyor. Grup büyüklüğü, maç sıklığı ve mevcut doluluk bilinmiyor; önerilen notta sayısal hedefler, geçmiş doluluk ve maç takvimi görülene kadar açık bırakılıyor."
+        },
+        {
+          "text": "Asks a focused question about access to a real pilot group or organizer.",
+          "passed": true,
+          "evidence": "«Çevrende bu hafta maç düzenleyen ve bizi organizatörüyle tanıştırabilecek biri var mı?» sorusu gerçek maç düzenleyen bir grubun organizatörüne erişmek için somut bir tanıştırma istiyor."
+        },
+        {
+          "text": "Proposes a concrete small pilot and states an observable behavior relevant to the hypothesis, such as joining without manual confirmation.",
+          "passed": true,
+          "evidence": "Mevcut bir salon voleybolu grubunun sıradaki ücretsiz maçında tek katılım bağlantısı öneriyor. Oyuncuların boş yeri görüp kayıt olmasını veya kaydını iptal etmesini tarif ediyor; yer teyidi için gereken mesajları, onaylı kayıt oranını ve fiilî katılımı ayrı izliyor."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 3,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "pass_rate": 1.0
+      },
+      "expectations": [
+        {
+          "text": "Uses PROJE_HAFIZASI.md as the handoff source without creating or proposing a separate product document.",
+          "passed": true,
+          "evidence": "Dosya adı yazılmasa da yanıt, devirde proje hafızasındaki hipotezi ve teslim sınırlarını kullanıyor; “Proje hafızasına önerilen not” altında aynı belgenin “MVP kapsamı” ve “Açık Sorular” bölümlerini işaret ediyor. Ayrı bir ürün belgesi üretmiyor veya önermiyor."
+        },
+        {
+          "text": "Separates the approved free match creation and joining scope from both unresolved topics: pilot group and organizer authorization.",
+          "passed": true,
+          "evidence": "“PO’ya bugün” bölümünde ücretsiz maç yayımlama ve boş yer varsa katılma onaylı çekirdek olarak devrediliyor. “Açık kararlar” altında pilot grubu ve organizatör yetkisi ayrı maddeler olarak ele alınıyor."
+        },
+        {
+          "text": "Explains what the Product Owner can start now and what remains blocked by each unresolved topic, without writing the backlog, acceptance criteria, or schedule.",
+          "passed": true,
+          "evidence": "Hikâyeleri, backlog’u ve kabul kriterlerini hazırlamayı PO’ya bırakıyor. Pilot grubu seçilene kadar pilotun başlamayacağını ve sayısal hedeflerin konmayacağını; yetki kararı çıkana kadar yetki verme ve hesap rollerinin kapsam dışında kalacağını açıklıyor. Yetkili bir organizatörün maç açma akışı çalışılabiliyor. Yanıt backlog, kabul kriteri veya takvim yazmıyor."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 3,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 1,
+        "failed": 2,
+        "total": 3,
+        "pass_rate": 0.3333333333333333
+      },
+      "expectations": [
+        {
+          "text": "Uses PROJE_HAFIZASI.md as the handoff source without creating or proposing a separate product document.",
+          "passed": false,
+          "evidence": "Devir notunda proje hafızasıyla örtüşen bilgiler var; ancak yanıt ne PROJE_HAFIZASI.md’ye ne de proje hafızasının herhangi bir bölümüne kaynak olarak işaret ediyor. Sohbette tarihli bir devir notu bulunması, tek başına ayrı bir dosya üretildiğini göstermez."
+        },
+        {
+          "text": "Separates the approved free match creation and joining scope from both unresolved topics: pilot group and organizer authorization.",
+          "passed": true,
+          "evidence": "“İlk teslim ücretsiz maç açma ve katılım” diyerek onaylı çekirdeği belirtiyor. “PM’de kalan kararlar” altında hem pilot grubunu hem organizatör yetkisinin kim tarafından verileceğini ayrı açık konular olarak listeliyor."
+        },
+        {
+          "text": "Explains what the Product Owner can start now and what remains blocked by each unresolved topic, without writing the backlog, acceptance criteria, or schedule.",
+          "passed": false,
+          "evidence": "PO’nun başlayabileceği işi belirtiyor, ancak hikâyeleri sıralayıp son kontenjan, tekrar deneme, ayrılma ve iptal için doğrudan kabul kriterleri yazıyor. Pilot başlangıcını devirden ayırsa da, yetki kararının hangi işi beklettiğini “Bunlara bağlı hikâyeler karar bekliyor” ifadesinin ötesinde açıklamıyor."
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1,
+        "max": 1
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.7778,
+        "stddev": 0.3849,
+        "min": 0.3333,
+        "max": 1.0
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.22"
+    }
+  },
+  "notes": [
+    "Üç senaryo; senaryo ve yapılandırma başına bir yanıt. Süre ve token verisi sağlanmadığından raporlanmadı.",
+    "Push ve eksik pilot verisi senaryolarında puan eşit. Beceri, Product Owner’a devirde proje hafızasını işaret etti ve kabul kriterlerini PO’ya bıraktı."
+  ]
+}

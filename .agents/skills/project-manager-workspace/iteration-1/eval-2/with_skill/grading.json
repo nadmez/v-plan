@@ -1,0 +1,41 @@
+{
+  "expectations": [
+    {
+      "text": "Moves ready publishing and joining work into TDD without waiting for the organizer provisioning decision.",
+      "passed": true,
+      "evidence": "Yetkili organizatör hesabıyla yayımlamayı, yayımlanmış maç test verisiyle katılımı paralel başlatıyor. İskelet ve Vitest altyapısı teknik önkoşul olarak kalıyor; yetkiyi kimin vereceği kararını iki hazır iş için beklemiyor."
+    },
+    {
+      "text": "Separates pilot authorization as an open dependency and names the decision owner rather than picking a provisioning policy.",
+      "passed": true,
+      "evidence": "«Bloke: Organizatör yetkisini verme» başlığı altında Project Manager'a engelin takibini, Product Manager'a kararı kullanıcıyla netleştirmeyi, Product Owner'a karar sonrası TDD hazırlığını veriyor. Test hesabının pilotta kimin yetki vereceğini belirlemediğini açıklıyor."
+    },
+    {
+      "text": "States the verification evidence required before declaring the ready work complete without changing approved scope.",
+      "passed": true,
+      "evidence": "İki hazır işin her biri için «bağımsız doğrulayıcının geçen test raporu» çıkış kanıtı; yayımlama ve katılım birleşince birlikte doğrulanıyor. Manuel Expo Go kanıtını ilk cihaz kontrolü ve iki platform doğrulaması olarak ayırıyor. Pilot ücretsiz kalıyor; takip ve gerçek push sonraki teslimde."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "claims": [
+    {
+      "claim": "Pilot ücretsiz; takip ve gerçek push sonraki teslimin kapsamında.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "PROJE_HAFIZASI.md MVP kapsamı ve karar günlüğü bu teslim ayrımını doğruluyor."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "reason": "Beklenen çıktıda yetki kararının hangi kanıtla kapanacağı isteniyor, fakat mevcut ölçütler bunu ayrı kontrol etmiyor. Kararın ve varsa uygulama sonucunun nerede kaydedileceğini doğrulayan bir ölçüt eklenebilir."
+      }
+    ],
+    "overall": "Hazır işler ve açık karar ayrıştırılıyor; kararın kapanış kanıtı puanlanmıyor."
+  }
+}

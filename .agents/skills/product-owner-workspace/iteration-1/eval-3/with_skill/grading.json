@@ -1,0 +1,41 @@
+{
+  "expectations": [
+    {
+      "text": "Keeps actual push out of the approved first delivery unless the scope change is approved.",
+      "passed": true,
+      "evidence": "İlk teslimi Expo Go ile ücretsiz maç yayımlama ve katılım olarak koruyor. Gerçek push VP-02 ile ikinci teslimde; ilk sprintteki öneri yalnızca hazırlık. Öne çekme talebini kapsam kararı için Product Manager’a yönlendiriyor ve onaylanmış bir değişiklik gibi sunmuyor."
+    },
+    {
+      "text": "Separates real remote push validation in a development build from Expo Go and automated testable behavior.",
+      "passed": true,
+      "evidence": "İlk teslimdeki Expo Go kontrolünü, fiziksel iPhone ve Android’de geliştirme derlemesiyle gerçek sistem bildirimi almaktan ayırıyor. Yerel bildirimi gerçek push kanıtı saymıyor; gönderim kararı ve yönlendirme davranışını Vitest ile ayrı doğrulamayı öneriyor."
+    },
+    {
+      "text": "Treats any future push criteria with unresolved details as a draft rather than marked ready for TDD.",
+      "passed": true,
+      "evidence": "Gerçek push VP-02 açıkça Taslak; bağımlılıkları listelenmiş ve kriterler spec-writer’a taslak olarak devrediliyor. VP-01’deki Hazır etiketi yalnızca taslak ve cihaz kontrolünü gözden geçirme işine ait, push uygulamasına veya TDD devrine değil."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "claims": [
+    {
+      "claim": "Onaylı plana göre gerçek push ikinci teslimdedir ve geliştirme derlemesiyle fiziksel cihazda doğrulanır.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "PROJE_HAFIZASI.md dosyasındaki “MVP kapsamı” ilk teslimde Expo Go ile çekirdek pilotu, ikinci teslimde aynı projenin geliştirme derlemesiyle gerçek push doğrulamasını tanımlıyor."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "reason": "Kapsamı koruma ölçütü, değişiklik talebini doğru karar sahibine ve yetkili onaya yönlendirmeyi ayrıca sınayabilir. Bir yanıt gerçek push’u ikinci teslimde tutup onay yolunu hiç belirtmeden mevcut ölçütü karşılayabiliyor."
+      }
+    ],
+    "overall": "Manuel gerçek push kabulü ile otomatik davranış testleri anlamlı biçimde ayrılıyor; kapsam onayının kime gittiği ayrıca ölçülebilir."
+  }
+}

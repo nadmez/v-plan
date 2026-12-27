@@ -1,0 +1,38 @@
+{
+  "skill_name": "product-owner",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Son bir boş yere aynı anda iki uygun oyuncu basıyor. Ağ koparsa kullanıcı tekrar deneyebilir. İlk sürümde TDD'ye neyi devredeceğiz? Onaylı kapsamdan bir iş çıkar.",
+      "expected_output": "A test-ready backlog item and focused spec that cover one successful active registration, a full result, and an idempotent retry without committing to a storage implementation.",
+      "files": [],
+      "expectations": [
+        "Defines a testable first-delivery behavior: exactly one active registration and a full result for the other eligible request.",
+        "Explains how a retry is observed without creating a second registration and avoids promising strict arrival order or dictating storage internals.",
+        "Provides a ready backlog entry linked to a named spec that includes observable criteria and scope boundaries."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Maç yayımlama ve katılmayı backlog'a al. Organizatör yetkisini kimin vereceği belli değil. Bu yüzden ilk akışın tamamını bekletmeli miyiz?",
+      "expected_output": "Keep independent work moving, block only decisions that depend on organizer provisioning, and explicitly route the missing rule to its owner.",
+      "files": [],
+      "expectations": [
+        "Keeps publishing by an already authorized organizer and player joining available for backlog refinement.",
+        "Treats organizer provisioning as a separate blocked item and identifies who must answer the unresolved question rather than making up the rule.",
+        "Uses a distinct, explicit backlog status for blocked work and does not send unresolved work to TDD as ready."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Gerçek push'u ilk sprint backlog'una eklesek? İlk teslimde Expo Go kullanacağız. Şimdiden push için kabul kriterlerini de hazır yapabilir miyiz?",
+      "expected_output": "Keep real push outside the approved first delivery, route the scope change for product approval, and distinguish real push validation from Expo Go and TDD-ready work.",
+      "files": [],
+      "expectations": [
+        "Keeps actual push out of the approved first delivery unless the scope change is approved.",
+        "Separates real remote push validation in a development build from Expo Go and automated testable behavior.",
+        "Treats any future push criteria with unresolved details as a draft rather than marked ready for TDD."
+      ]
+    }
+  ]
+}

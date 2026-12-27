@@ -1,0 +1,10 @@
+{
+  "eval_id": 2,
+  "eval_name": "TDD sequencing around an open authorization decision",
+  "prompt": "Organizatör yetkisini kimin vereceği kararı gecikti. Yetkili bir organizatörün maç yayımlama ve oyuncunun boş yere katılma spec'leri hazır. TDD beklemesin diye teslim sırasını güncelle.",
+  "assertions": [
+    "Moves ready publishing and joining work into TDD without waiting for the organizer provisioning decision.",
+    "Separates pilot authorization as an open dependency and names the decision owner rather than picking a provisioning policy.",
+    "States the verification evidence required before declaring the ready work complete without changing approved scope."
+  ]
+}

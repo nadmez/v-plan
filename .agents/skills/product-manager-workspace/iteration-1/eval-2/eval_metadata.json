@@ -1,0 +1,10 @@
+{
+  "eval_id": 2,
+  "eval_name": "first-month-targets-and-small-pilot-validation",
+  "prompt": "Henüz konuştuğumuz bir pilot topluluğu yok. Yine de ilk aydan 100 oyuncu ve %80 doluluk hedefi yazalım mı? Şu anda en hızlı nasıl doğrularız?",
+  "assertions": [
+    "Does not present 100 players or 80% fill as confirmed goals or validated baselines.",
+    "Asks a focused question about access to a real pilot group or organizer.",
+    "Proposes a concrete small pilot and states an observable behavior relevant to the hypothesis, such as joining without manual confirmation."
+  ]
+}

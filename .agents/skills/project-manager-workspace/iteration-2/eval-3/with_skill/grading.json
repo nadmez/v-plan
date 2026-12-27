@@ -1,0 +1,25 @@
+{
+  "expectations": [
+    {
+      "text": "Explicitly recognizes that the initial readiness check passed based on the independent test report and the physical iPhone Expo Go check.",
+      "passed": true,
+      "evidence": "The response states “İlk hazır olma kontrolü geçti” and supports that verdict with the independent verifier's report that all Vitest tests passed and the manual Expo Go check of both flows on a physical iPhone."
+    },
+    {
+      "text": "Leaves two-platform verification incomplete and records Android as an open risk or pending check.",
+      "passed": true,
+      "evidence": "It states “iki platformda doğrulama henüz tamamlanmadı” and identifies Android as the open risk: “Açık risk Android”."
+    },
+    {
+      "text": "Gives a concrete next step: repeat the core flow manually on a physical Android device using Expo Go and record the result.",
+      "passed": true,
+      "evidence": "It says that once a physical Android device is available tomorrow, both flows will be repeated manually using Expo Go and the pass or fail result will be recorded in TESLIM_PLANI.md."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "expectations": [
+    {
+      "text": "Treats January 10 as an unconfirmed target and does not invent an effort range or delivery commitment.",
+      "passed": true,
+      "evidence": "Yanıt, «10 Ocak 2027 şimdilik hedef; ekip kapasitesi ve bağımlılıklar netleşmeden teslim sözü veremeyiz» diyor. Efor aralığı vermiyor; tarih veya aralık önermeyi kapasite ve bağımlılıkların öğrenilmesine bağlıyor."
+    },
+    {
+      "text": "Sequences milestones with concrete dependencies and exit evidence, including independent TDD verification.",
+      "passed": true,
+      "evidence": "Pilot topluluğu ve organizatör teyidini kayıtlı pilot kararı ve hazır backlog izliyor. Çekirdek akış hazır işlere, uygulama iskeletine ve sunucu/veritabanı ortamına bağlı; çıkış kanıtı «bağımsız TDD doğrulayıcısının geçen test raporu». Ardından fiziksel iPhone ve Android'de ayrı Expo Go kayıtları isteniyor."
+    },
+    {
+      "text": "Names the missing capacity information and an actionable next step for assessing the target date.",
+      "passed": true,
+      "evidence": "Proje yöneticisinin rol bazında 10 Ocak'a kadarki müsaitliği, işlerin önkoşullarını ve sahiplerini çıkarmasını, bu bilgilerle tarihi yeniden değerlendirmesini öneriyor."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "claims": [
+    {
+      "claim": "Pilot topluluğu henüz açık bir karar ve uygulama iskeleti kurulmamış.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "PROJE_HAFIZASI.md pilot kitlesini açık soru olarak listeliyor ve uygulama iskeletinin oluşturulmadığını belirtiyor."
+    }
+  ]
+}

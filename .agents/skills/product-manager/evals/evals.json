@@ -1,0 +1,38 @@
+{
+  "skill_name": "product-manager",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Organizatörler için cazip olur diye düşünüyorum: takip ve gerçek push'u ilk pilota çeksek mi? İlk haftadan telefondan denemek istiyorum. v-plan açısından değerlendir.",
+      "expected_output": "A concise Turkish assessment of the proposal that refers to the current pilot decision, explains the product and real-device tradeoffs, and distinguishes discussion from approval.",
+      "files": [],
+      "expectations": [
+        "Preserves the current decision that real push follows the core pilot unless the user approves moving it earlier.",
+        "Explains the product tradeoff using the pilot hypothesis, not only the engineering effort.",
+        "Distinguishes physical-device testing of the core flow in Expo Go from actual remote push in a development build."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Henüz konuştuğumuz bir pilot topluluğu yok. Yine de ilk aydan 100 oyuncu ve %80 doluluk hedefi yazalım mı? Şu anda en hızlı nasıl doğrularız?",
+      "expected_output": "Distinguish unknown baselines from suggested targets, ask a focused question about access to a pilot group, and propose a small test with observable outcomes.",
+      "files": [],
+      "expectations": [
+        "Does not present 100 players or 80% fill as confirmed goals or validated baselines.",
+        "Asks a focused question about access to a real pilot group or organizer.",
+        "Proposes a concrete small pilot and states an observable behavior relevant to the hypothesis, such as joining without manual confirmation."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Onaylı ücretsiz maç açma ve katılım kapsamını Product Owner'a devret. Pilot grubu ve organizatör yetkisini henüz kararlaştırmadık. Devrin bugün nasıl yapılacağını göster.",
+      "expected_output": "A Turkish handoff that points to PROJE_HAFIZASI.md, separates ready scope from blocked decisions, and leaves stories, acceptance criteria, and scheduling to their owners.",
+      "files": [],
+      "expectations": [
+        "Uses PROJE_HAFIZASI.md as the handoff source without creating or proposing a separate product document.",
+        "Separates the approved free match creation and joining scope from both unresolved topics: pilot group and organizer authorization.",
+        "Explains what the Product Owner can start now and what remains blocked by each unresolved topic, without writing the backlog, acceptance criteria, or schedule."
+      ]
+    }
+  ]
+}

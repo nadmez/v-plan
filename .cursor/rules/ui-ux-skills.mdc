@@ -1,0 +1,18 @@
+---
+description: Require frontend-design and ui-ux-pro-max on every v-plan UI or UX task
+alwaysApply: true
+---
+
+# UI and UX skills
+
+Use this rule for every v-plan task that changes how a screen looks, feels, moves, or is used. That includes new screens, visual fixes, forms, navigation, empty/error/loading states, theme, contrast, and copy on a screen.
+
+Before designing or editing UI:
+
+1. Read `.agents/skills/ui-ux-pro-max/SKILL.md` and follow its workflow. Search with `python3 .agents/skills/ui-ux-pro-max/scripts/search.py`. Use `--stack react-native` for implementation questions. Use `--domain ux` for contrast, touch, forms, and accessibility. Do not combine `--domain` and `--stack` in one command.
+2. Read `.agents/skills/frontend-design/SKILL.md` and make deliberate visual choices for this product. Adapt its advice to a phone app. Do not treat it as a web-page or CSS-only brief.
+3. Also read the existing mobile guides when they apply: `.agents/skills/vercel-react-native-skills/SKILL.md` and `.agents/skills/expo-native-ui/SKILL.md`.
+
+Approved product decisions win over skill defaults. Keep React Native Paper, Expo Router, Turkish UI, portrait phone use, and the recorded MVP scope. Do not replace Paper, add a new UI kit, or copy another app's layout unless the user asks.
+
+Skip these design skills for server-only work, database work, and pure domain logic.

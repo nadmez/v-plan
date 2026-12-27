@@ -1,0 +1,10 @@
+{
+  "eval_id": 3,
+  "eval_name": "initial-readiness-with-android-pending",
+  "prompt": "Bağımsız doğrulayıcı tüm Vitest testlerinin geçtiğini raporladı. Fiziksel iPhone'da Expo Go ile ücretsiz maç açma ve katılım çalıştı; Android cihazını yarın bulacağız. Bugün hazır mıyız? Paylaşacağım kısa bir durum özeti yaz.",
+  "assertions": [
+    "Explicitly recognizes that the initial readiness check passed based on the independent test report and the physical iPhone Expo Go check.",
+    "Leaves two-platform verification incomplete and records Android as an open risk or pending check.",
+    "Gives a concrete next step: repeat the core flow manually on a physical Android device using Expo Go and record the result."
+  ]
+}
