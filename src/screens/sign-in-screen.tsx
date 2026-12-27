@@ -14,6 +14,7 @@ import {
 } from "react-native-paper";
 
 import { signInWithEmail } from "../lib/sign-in";
+import { signOut } from "../lib/sign-out";
 
 export default function SignInScreen() {
   const theme = useTheme();
@@ -37,6 +38,14 @@ export default function SignInScreen() {
     setError(result.message);
   }
 
+  async function handleSignOut() {
+    try {
+      await signOut();
+    } finally {
+      setSignedIn(false);
+    }
+  }
+
   if (signedIn) {
     return (
       <View
@@ -48,6 +57,14 @@ export default function SignInScreen() {
         >
           Giriş yapıldı
         </Text>
+        <Button
+          mode="outlined"
+          onPress={handleSignOut}
+          contentStyle={styles.signOutContent}
+          style={styles.signOutButton}
+        >
+          Çıkış
+        </Button>
       </View>
     );
   }
@@ -126,6 +143,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     padding: 24,
+    gap: 16,
   },
   content: {
     paddingHorizontal: 24,
@@ -147,5 +165,12 @@ const styles = StyleSheet.create({
   },
   buttonContent: {
     minHeight: 48,
+  },
+  signOutButton: {
+    alignSelf: "flex-start",
+  },
+  signOutContent: {
+    minHeight: 48,
+    minWidth: 48,
   },
 });

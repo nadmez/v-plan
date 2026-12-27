@@ -467,6 +467,14 @@ Kullanıcı bu oturumda aşamayı **Aşama 2** olarak doğruladı. Aşağıdaki 
 - **Geçerli yanıt:** Kullanıcı yapacak.
 - **Durum:** Geçerli
 
+### Q-061 — Çıkış başarısız olursa
+
+- **Aşama:** Aşama 2 / VP-003
+- **Soru:** Karşılama ekranında Çıkış başarısız olursa (bağlantı yok veya sunucu isteği reddederse) ne olsun?
+- **Geçerli yanıt:** Yine de çıkış yapılmış say ve giriş ekranını göster.
+- **Yanıt geçmişi:** 27 Aralık 2026, kullanıcı form yanıtı `force-out`.
+- **Durum:** Geçerli
+
 ---
 
 ## Hâlâ açık sorular

@@ -9,7 +9,7 @@ Tarih ve efor taahhüdü yok. Kapasite ve gerçek pilot tarihi bilinmiyor.
 
 **Aşama 2 cihaz kontrolü yapıldı.** Kullanıcı 27 Aralık 2026’da fiziksel Android’de Expo Go ile uygulamayı açtı ve `oyuncu1@vplan.local` ile oturum açtı. İlk denemede hatalı giriş genel hata gösterdi; sonraki deneme başarılı oldu. Ekran görüntülerinde gövde metni ve hata metni neredeyse görünmüyor. Aşama 2 işlevsel oturum kanıtı var; okunabilirlik kusuru açık.
 
-**Sıradaki iş:** Kullanıcının TDD pipeline ile yeniden yazılan giriş ekranını fiziksel Android Expo Go’da kontrol etmesi.
+**Sıradaki iş:** Kullanıcının karşılama ekranındaki `Çıkış` eylemini fiziksel Android Expo Go’da denemesi. Spec: [`specs/phase-1/sign-out.md`](specs/phase-1/sign-out.md). Bağımsız `pnpm test` 6 dosya, 99/99 geçti. Çıkış hatasında kullanıcı yine giriş ekranına döner (Q-061). Cihaz doğrulaması henüz yok. Expo Go giriş düzeltmesinin telefon kontrolü de açık.
 
 Aşama 1 çıkış kanıtı:
 

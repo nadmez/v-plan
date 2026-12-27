@@ -36,7 +36,10 @@ async function postSignIn(
 ): Promise<Response> {
   return fetch(`${baseUrl}/api/auth/sign-in/email`, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: {
+      "content-type": "application/json",
+      "expo-origin": "vplan://",
+    },
     body: JSON.stringify({ email, password }),
   });
 }

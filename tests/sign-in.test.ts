@@ -215,10 +215,13 @@ function submitControl(): HTMLElement | undefined {
   const buttons = Array.from(
     container?.querySelectorAll("button, [role='button']") ?? []
   ) as HTMLElement[];
-  const named = buttons.find((button) =>
-    /giriş|oturum|gönder/i.test(button.textContent ?? "")
-  );
-  return named ?? buttons[0];
+  return buttons.find((button) => {
+    const label = button.textContent ?? "";
+    if (/çıkış/i.test(label)) {
+      return false;
+    }
+    return /giriş|oturum|gönder/i.test(label);
+  });
 }
 
 function setInputValue(input: HTMLInputElement, value: string) {

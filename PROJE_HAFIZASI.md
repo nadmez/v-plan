@@ -1,7 +1,7 @@
 # v-plan — Proje hafızası
 
 Son güncelleme: 27 Aralık 2026  
-Durum: Aşama 2 kodu tdd-pipeline ile yeniden koşuldu · Bağımsız Vitest 43/43 geçti · Android görsel kontrol bekleniyor · Gerçek pilot topluluğu henüz yok
+Durum: Karşılama ekranına Çıkış eklendi · Bağımsız Vitest 99/99 geçti · Android cihaz kontrolü bekleniyor · Gerçek pilot topluluğu henüz yok
 Soru-cevap kaydı: [`SORU_CEVAP_HAFIZASI.md`](SORU_CEVAP_HAFIZASI.md) — daha önce yanıtlanan ürün, teslim ve ortam soruları. Değişen yanıtlar orada geçmiş olarak durur. Ajan aynı soruyu yeniden sormadan önce bu dosyaya bakar.
 
 ## Yeni oturum
@@ -81,6 +81,7 @@ Bu kural her aşama ve her yeni oturum içindir. Bir aşama birden fazla oturum 
 - **27 Aralık 2026 — Aşama 2 ortamı:** Kullanıcı aşamayı Aşama 2 olarak doğruladı. Telefon ile bu bilgisayar aynı yerel ağda. Yerel PostgreSQL kurulumuna izin verildi. Manuel Android kontrollerini kullanıcı yapacak. Bu makinede Homebrew, Docker ve sistem `psql` yok; yerel PostgreSQL buna göre kurulacak.
 - **27 Aralık 2026 — Aşama 2 teknik seçimler:** Expo SDK 58 (`expo@58.1.5`, Expo Go’nun güncel SDK’sı), Expo Router, React Native Paper. Yerel sunucu Hono + `@hono/node-server`, `0.0.0.0:3000`. Kimlik: Better Auth e-posta/parola, uygulama içi kayıt kapalı. Veritabanı: `embedded-postgres` ile proje içi PostgreSQL 19, port 54329, veri `data/db`. Test koşucusu Vitest olarak kaldı. Vitest, React Native Flow kaynağını (`react-native/index.js`) ayrıştıramadı; mobil birim testi çalışmadı. Aday çözüm `jest-expo`; koşucu değiştirilmedi.
 - **27 Aralık 2026 — UI/UX becerileri:** Kullanıcı `frontend-design` ve `ui-ux-pro-max` kurulumunu istedi. İkisi de proje `.agents/skills/` altına kopyalandı. Her UI/UX işinde okunmaları `.cursor/rules/ui-ux-skills.mdc` ile zorunlu. Onaylı Paper, Türkçe arayüz ve MVP kapsamı bu becerilerin varsayılanlarının üstündedir.
+- **27 Aralık 2026 — Çıkış hatası:** Karşılama ekranında Çıkış başarısız olsa bile kullanıcı çıkış yapılmış sayılır ve giriş ekranı gösterilir (`SORU_CEVAP_HAFIZASI.md` Q-061).
 
 ## Açık sorular
 

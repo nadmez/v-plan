@@ -25,7 +25,7 @@ Durumlar: **Hazır** = gözlenebilir davranış kararlı, `spec-writer`’a veri
 - **Öncelik:** P0
 - **Durum:** Hazır
 - **Bağımlılık:** Ürün kuralı yok. TDD için Aşama 2: sentetik deneme hesapları, e-posta/parola oturumu, yerel sunucu ve `pnpm test` kanıtı.
-- **Spec:** [`specs/phase-1/sign-in.md`](specs/phase-1/sign-in.md). Aşama 2 sunucu oturumu: [`specs/phase-2/session-sign-in.md`](specs/phase-2/session-sign-in.md). Aşama 2 PostgreSQL eşzamanlı bağlantı: [`specs/phase-2/postgres-concurrency.md`](specs/phase-2/postgres-concurrency.md)
+- **Spec:** [`specs/phase-1/sign-in.md`](specs/phase-1/sign-in.md). Aşama 2 sunucu oturumu: [`specs/phase-2/session-sign-in.md`](specs/phase-2/session-sign-in.md). Aşama 2 PostgreSQL eşzamanlı bağlantı: [`specs/phase-2/postgres-concurrency.md`](specs/phase-2/postgres-concurrency.md). Aşama 2 Expo Go girişi: [`specs/phase-2/expo-go-sign-in.md`](specs/phase-2/expo-go-sign-in.md)
 - **Gözlenebilir davranış:** Geçerli deneme hesabı e-posta ve parola ile giriş yapar. Yanlış e-posta veya parola genel hata gösterir; yeniden denenebilir; kilit yoktur. Uygulama içi kayıt bu maddede yoktur. Görünen ad VP-002’dedir.
 
 ### VP-002 — İlk girişte görünen ad
@@ -45,7 +45,7 @@ Durumlar: **Hazır** = gözlenebilir davranış kararlı, `spec-writer`’a veri
 - **Öncelik:** P0
 - **Durum:** Hazır
 - **Bağımlılık:** VP-001. Liste/detay koruması VP-005 ile birlikte doğrulanır. TDD için Aşama 2 oturum kanıtı.
-- **Spec:** henüz yok; önerilen yollar `specs/phase-1/session-persist.md`, `specs/phase-1/sign-out.md`, `specs/phase-1/auth-gate.md`
+- **Spec:** [`specs/phase-1/sign-out.md`](specs/phase-1/sign-out.md). Oturumun sürmesi ve korunan ekranlar için önerilen yollar hâlâ `specs/phase-1/session-persist.md` ve `specs/phase-1/auth-gate.md`.
 - **Gözlenebilir davranış:** Giriş yapmamış kullanıcı giriş ekranını görür. Maç listesi ve detayı giriş ister. Oturum, çıkış yapılana kadar uygulama yeniden açılınca da sürer. Çıkış vardır; çıkıştan sonra korunan ekranlar yeniden giriş ister.
 
 ---
