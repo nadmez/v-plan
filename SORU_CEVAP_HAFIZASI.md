@@ -1,6 +1,6 @@
 # v-plan — Soru-cevap hafızası
 
-Son güncelleme: 27 Aralık 2026 (Aşama 2 oturumu)
+Son güncelleme: 28 Aralık 2026 (Aşama 2 oturumu)
 Amaç: Ajanların daha önce sorulmuş ürün, teslim ve ortam sorularını yeniden sormaması.  
 Güncel ürün özeti: [`PROJE_HAFIZASI.md`](PROJE_HAFIZASI.md). Bu dosya soru, yanıt, tarih ve değişen yanıtların kaydıdır.
 
@@ -475,18 +475,30 @@ Kullanıcı bu oturumda aşamayı **Aşama 2** olarak doğruladı. Aşağıdaki 
 - **Yanıt geçmişi:** 27 Aralık 2026, kullanıcı form yanıtı `force-out`.
 - **Durum:** Geçerli
 
+### Q-062 — GoodRec ve Spond uyarlama yönü
+
+- **Aşama:** Aşama 2 araştırması; Aşama 3–5’e devir.
+- **Konu:** Rakip incelemesindeki hangi yaklaşım mevcut pilot işlerine referans olacak?
+- **Kayıt:** Kullanıcı GoodRec’i arayüz referansı olarak istedi ve 28 Aralık 2026’da önerileri “Uyarlama önerilerin iyi görünüyor” diye karşıladı. GoodRec liste/detay düzeni, Spond sıradaki yedeğe kişisel teklif için referans olarak mevcut işlere bağlandı.
+- **Durum:** Tasarım yönü kaydedildi. Bu geri bildirim yeni özellik veya ürün kuralı onayı değildir. Ayrıntı ve faz eşlemesi: [`PROJE_HAFIZASI.md`](PROJE_HAFIZASI.md#goodrec-ve-spond).
+
+### Q-063 — Güncel Android açılış, giriş ve çıkış kontrolü
+
+- **Aşama:** Aşama 2 / VP-001, VP-003 Çıkış.
+- **Kayıt:** Kullanıcı 28 Aralık 2026’da fiziksel Android cihazda giriş sayfasının, açılış ekranının ve çıkış işleminin doğru çalıştığını doğruladı.
+- **Durum:** Bildirilen akış geçti. Ağ kapalıyken çıkış, hatalı parola metni ve erişilebilirlik için ayrı cihaz sonucu bildirilmedi; bu kayıt Aşama 5 pilot kontrolü değildir.
+
 ---
 
 ## Hâlâ açık sorular
 
 Bunlar yanıtlanmadı. Ajan bunları uydurmaz; ilgili iş gelince sahibine sorar.
 
-| Kimlik     | Soru                                                                           | Sahip                       | Neyi bekletir                                                                                                                                          |
-| ---------- | ------------------------------------------------------------------------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Q-OPEN-001 | Gerçek pilot grubu ve organizatör kim?                                         | Product Manager + kullanıcı | Gerçek pilot ve dış erişim. Yerel geliştirmeyi bekletmez.                                                                                              |
-| Q-OPEN-002 | Grup bulununca dış erişim yöntemi ne olacak?                                   | Product Manager + kullanıcı | Aşama 5 gerçek pilot.                                                                                                                                  |
-| Q-OPEN-003 | Yerel sunucu framework’ü, kimlik kütüphanesi, Expo SDK, test çalıştırma biçimi | Uygulayan model             | 27 Aralık 2026’da seçildi: Expo SDK 58, Hono, Better Auth, Embedded Postgres, Vitest. Mobil Vitest yolu başarısız; `jest-expo` aday, koşucu değişmedi. |
-| Q-OPEN-007 | Kart sağlayıcısı, tahsilatın kimin adına yapılacağı, iade kuralları            | Product Manager + kullanıcı | Ödeme teslimi. İlk iki teslimi bekletmez.                                                                                                              |
+| Kimlik     | Soru                                                                | Sahip                       | Neyi bekletir                                             |
+| ---------- | ------------------------------------------------------------------- | --------------------------- | --------------------------------------------------------- |
+| Q-OPEN-001 | Gerçek pilot grubu ve organizatör kim?                              | Product Manager + kullanıcı | Gerçek pilot ve dış erişim. Yerel geliştirmeyi bekletmez. |
+| Q-OPEN-002 | Grup bulununca dış erişim yöntemi ne olacak?                        | Product Manager + kullanıcı | Aşama 5 gerçek pilot.                                     |
+| Q-OPEN-007 | Kart sağlayıcısı, tahsilatın kimin adına yapılacağı, iade kuralları | Product Manager + kullanıcı | Ödeme teslimi. İlk iki teslimi bekletmez.                 |
 
 ---
 

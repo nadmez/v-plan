@@ -6,6 +6,8 @@ import { auth } from "../lib/auth";
 
 export const app = new Hono();
 
+app.get("/api/health", (c) => c.text("OK"));
+
 app.get("/api/auth/get-session", async (c) => {
   const session = await auth.api.getSession({
     headers: c.req.raw.headers,

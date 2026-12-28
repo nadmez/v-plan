@@ -4,7 +4,7 @@ Kaynak kararlar: [`PROJE_HAFIZASI.md`](PROJE_HAFIZASI.md). Yanıtlanmış sorula
 
 Durumlar: **Hazır** = gözlenebilir davranış kararlı, `spec-writer`’a verilebilir. **Taslak** = kapsam içi ama henüz tek davranışa indirilmemiş veya sonraki teslim. **Bloke** = sonucu değiştiren ürün kuralı eksik.
 
-**Hazır** ürün maddesi, Aşama 2 kanıtı olmadan TDD’ye giremez. Oturum, test çalıştırıcı ve yerel sunucu uygulama bağımlılığıdır; ürün kuralı blokesi değildir.
+Oturum, test çalıştırıcı ve yerel sunucu için [Aşama 2 çıkış kanıtı](TESLIM_PLANI.md#aşama-2--çalışan-yerel-temel) tamamlandı. Hazır ürün maddeleri kendi bağımlılıklarına göre TDD’ye alınabilir.
 
 İlk teslim: ücretsiz voleybol, Türkçe arayüz, önceden eklenmiş deneme hesapları, `12 asil + 2 yedek`. Tarih taahhüdü yok.
 
@@ -27,6 +27,7 @@ Durumlar: **Hazır** = gözlenebilir davranış kararlı, `spec-writer`’a veri
 - **Bağımlılık:** Ürün kuralı yok. TDD için Aşama 2: sentetik deneme hesapları, e-posta/parola oturumu, yerel sunucu ve `pnpm test` kanıtı.
 - **Spec:** [`specs/phase-1/sign-in.md`](specs/phase-1/sign-in.md). Aşama 2 sunucu oturumu: [`specs/phase-2/session-sign-in.md`](specs/phase-2/session-sign-in.md). Aşama 2 PostgreSQL eşzamanlı bağlantı: [`specs/phase-2/postgres-concurrency.md`](specs/phase-2/postgres-concurrency.md). Aşama 2 Expo Go girişi: [`specs/phase-2/expo-go-sign-in.md`](specs/phase-2/expo-go-sign-in.md)
 - **Gözlenebilir davranış:** Geçerli deneme hesabı e-posta ve parola ile giriş yapar. Yanlış e-posta veya parola genel hata gösterir; yeniden denenebilir; kilit yoktur. Uygulama içi kayıt bu maddede yoktur. Görünen ad VP-002’dedir.
+- **Doğrulama:** Giriş davranışı Vitest’te, giriş ekranının temel görünümü [Expo mobil testinde](specs/phase-2/native-test.md) geçti. Fiziksel Android’de açılış ve giriş kullanıcı tarafından doğrulandı (Q-063).
 
 ### VP-002 — İlk girişte görünen ad
 
@@ -47,6 +48,7 @@ Durumlar: **Hazır** = gözlenebilir davranış kararlı, `spec-writer`’a veri
 - **Bağımlılık:** VP-001. Liste/detay koruması VP-005 ile birlikte doğrulanır. TDD için Aşama 2 oturum kanıtı.
 - **Spec:** [`specs/phase-1/sign-out.md`](specs/phase-1/sign-out.md). Oturumun sürmesi ve korunan ekranlar için önerilen yollar hâlâ `specs/phase-1/session-persist.md` ve `specs/phase-1/auth-gate.md`.
 - **Gözlenebilir davranış:** Giriş yapmamış kullanıcı giriş ekranını görür. Maç listesi ve detayı giriş ister. Oturum, çıkış yapılana kadar uygulama yeniden açılınca da sürer. Çıkış vardır; çıkıştan sonra korunan ekranlar yeniden giriş ister.
+- **Doğrulama:** Çıkış Vitest’te geçti ve normal çıkış fiziksel Android’de kullanıcı tarafından doğrulandı (Q-063). Bu kanıt, yeniden açılışta oturumun sürmesini veya henüz yapılmamış maç ekranlarının korunmasını kapsamaz.
 
 ---
 
@@ -61,6 +63,7 @@ Durumlar: **Hazır** = gözlenebilir davranış kararlı, `spec-writer`’a veri
 - **Bağımlılık:** VP-001, VP-002. Paylaşılan maç veri sözleşmesi bu işle birlikte netleşir. TDD için Aşama 2 oturum ve sunucu kanıtı.
 - **Spec:** henüz yok; önerilen yol `specs/phase-1/publish-match.md` (gerekirse form doğrulama ve başarılı yayımlama ayrı spec’lere bölünür)
 - **Gözlenebilir davranış:** Tarih, saat, salon ve son ayrılma saati tek formda zorunludur. Kapasite `12+2` olarak gösterilir ve değiştirilemez. Başarılı yayımlama yeni maç detayını açar. Aynı yayımlama isteğinin tekrarı ikinci maç oluşturmaz. Yayımlama otomatik yer ayırmaz. Ayrıntılı kurallar: `PROJE_HAFIZASI.md`. Eski organizatör yetkisi sorusu kapanmıştır.
+- **Aşama 3 tasarım notu:** Dört alan ve `Maçı yayımla` tek ekranda kalır; araya grup, rol veya davet adımı girmez. [Tasarım yönü](PROJE_HAFIZASI.md#goodrec-ve-spond).
 
 ### VP-005 — Yaklaşan maç listesi ve maç detayı
 
@@ -71,6 +74,7 @@ Durumlar: **Hazır** = gözlenebilir davranış kararlı, `spec-writer`’a veri
 - **Bağımlılık:** VP-001, VP-003, VP-004 (yayımlanmış maç verisi). TDD için Aşama 2 kanıtı.
 - **Spec:** henüz yok; önerilen yollar `specs/phase-1/upcoming-match-list.md`, `specs/phase-1/match-detail.md`
 - **Gözlenebilir davranış:** Liste yayımlanmış, henüz başlamamış ve iptal edilmemiş maçları en yakın başlangıç önce gösterir. Kartta tarih, saat, salon ve yer durumu görünür. Kart tam ekran detayı açar. İptal edilmiş maç listede yoktur; doğrudan açılırsa iptal durumu gösterilir. Yükleme, boş liste ve bağlantı hatası ayrı durumlardır. Arayüz kararları: `PROJE_HAFIZASI.md`.
+- **Aşama 4 tasarım notu:** GoodRec referansıyla kartları tarihe göre grupla; salonu, saati ve yazılı yer durumunu kolay taranır yap. Detayda tarih, saat, salon ve son ayrılma saatini ayrı bilgi bloklarında göster. [Tasarım yönü](PROJE_HAFIZASI.md#goodrec-ve-spond).
 
 ---
 
@@ -106,6 +110,8 @@ Durumlar: **Hazır** = gözlenebilir davranış kararlı, `spec-writer`’a veri
 - **Spec:** henüz yok; önerilen yol `specs/phase-1/owner-participant-list.md`
 - **Gözlenebilir davranış:** Liste yalnızca maç sahibine görünür. Görünen ad ve kaydın kesinleştiği saat gösterilir. Asil, yedek ve bekleyen teklif ayrı gruplanır. E-posta veya telefon paylaşılmaz. İptal edilmiş maçta mevcut asil, yedek ve teklif kayıtları sahibine görünür kalır.
 
+**Aşama 3 tasarım notu (VP-006–VP-008):** Güncellenmiş bilgiyi veya iptal durumunu maç detayında metinle göster; maç sahibinin listesinde katılımcı grupları yazıyla ayrışsın. [Tasarım yönü](PROJE_HAFIZASI.md#goodrec-ve-spond).
+
 ---
 
 ## İlk teslim — asil katılım, yedek ve teklif
@@ -139,6 +145,8 @@ Durumlar: **Hazır** = gözlenebilir davranış kararlı, `spec-writer`’a veri
 - **Bağımlılık:** VP-009, VP-010. Teklif süresi sunucu saatini kullanır. TDD için Aşama 2 kanıtı.
 - **Spec:** henüz yok; önerilen yollar `specs/phase-1/offer-accept.md`, `specs/phase-1/offer-decline.md`, `specs/phase-1/offer-timeout.md`
 - **Gözlenebilir davranış:** Bir asil yer açıldığında kaydı önce kesinleşmiş uygun yedeğe teklif edilir. Aynı anda iki asil yer açılırsa ilk iki uygun yedeğe aynı anda teklif edilir; her oyuncu yalnızca kendi teklifini görür. Yer, sunucu saatine göre 15 dakika veya maç başlangıcına kadar tutulur. Eylemler `Kabul et` ve `Reddet`. Kabulde oyuncu asile geçer. Ret veya süre dolumunda oyuncu yedekten çıkarılır. Uygun yedek yoksa yer hemen genel katılıma açılır. Teklif kartta ve detayda yalnızca ilgili kişiye görünür. İlk teslimde teklif için push veya e-posta yoktur. İptal edilmiş veya başlamış maçta teklif kabulü yeni kayıt doğurmaz. Kurallar: `PROJE_HAFIZASI.md`.
+
+**Aşama 4 tasarım notu (VP-009–VP-011):** Yer kesinleştikten sonra oyuncu durumunu kartta ve detayda okuyabilsin. Uygun ana eylem (katılma, yedek yazılma veya teklifi yanıtlama) detayın altına yakın olsun. Spond’un kişisel teklif yaklaşımı referans; mevcut v-plan sıra, süre ve görünürlük kuralları değişmez. [Tasarım yönü](PROJE_HAFIZASI.md#goodrec-ve-spond).
 
 ---
 

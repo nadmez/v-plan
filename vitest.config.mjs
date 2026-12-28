@@ -1,10 +1,14 @@
 import { defineConfig } from "vitest/config";
 
+import { databaseUrl, dbConfig } from "./server/db/config.ts";
+
 export default defineConfig({
   test: {
     include: ["tests/**/*.test.js", "tests/**/*.test.ts"],
+    globalSetup: "./scripts/vitest-api.mjs",
+    setupFiles: "./scripts/vitest-env.mjs",
     env: {
-      DATABASE_URL: "postgres://vplan:vplan@127.0.0.1:54329/vplan_test",
+      DATABASE_URL: databaseUrl(dbConfig.testDatabase),
     },
   },
 });

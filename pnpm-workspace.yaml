@@ -1,3 +1,5 @@
 allowBuilds:
-  '@embedded-postgres/darwin-arm64': true
+  "@embedded-postgres/darwin-arm64": true
+  "@parcel/watcher": false
+  "@prisma/client": false
   esbuild: true

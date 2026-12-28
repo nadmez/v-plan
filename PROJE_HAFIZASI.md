@@ -1,7 +1,8 @@
 # v-plan — Proje hafızası
 
-Son güncelleme: 27 Aralık 2026  
-Durum: Karşılama ekranına Çıkış eklendi · Bağımsız Vitest 99/99 geçti · Android cihaz kontrolü bekleniyor · Gerçek pilot topluluğu henüz yok
+Son güncelleme: 28 Aralık 2026
+
+Durum: Aşama 2 tamamlandı · Android açılış, giriş ve çıkış kullanıcı tarafından doğrulandı · Bağımsız Vitest 100/100, mobil test 1/1 geçti · Sırada Aşama 3 · Gerçek pilot topluluğu henüz yok
 Soru-cevap kaydı: [`SORU_CEVAP_HAFIZASI.md`](SORU_CEVAP_HAFIZASI.md) — daha önce yanıtlanan ürün, teslim ve ortam soruları. Değişen yanıtlar orada geçmiş olarak durur. Ajan aynı soruyu yeniden sormadan önce bu dosyaya bakar.
 
 ## Yeni oturum
@@ -51,6 +52,17 @@ Bu kural her aşama ve her yeni oturum içindir. Bir aşama birden fazla oturum 
 - **Geri bildirim ve erişilebilirlik:** Yükleme, boş liste ve bağlantı hatası farklı durumlar olarak gösterilir. Katılım sonucu ekranda kalır; durum bilgisi yalnızca renkle verilmez. Android’de dokunma hedefi en az 48 × 48 dp; büyük sistem yazısı ve TalkBack ile manuel kontrol yapılır.
 - **İlk kullanılabilirlik denemesi:** Kullanıcı yönlendirme almadan uygun maçı bulabiliyor mu, yerinin kesinleştiğini anlayabiliyor mu ve organizatör maç yayımlayabiliyor mu? Temel akış Android’de Expo Go ile denenir. Gerçek push, sonraki teslimde development build gerektirir.
 
+## GoodRec ve Spond
+
+28 Aralık 2026: Kullanıcı uyarlama önerilerini olumlu karşıladı ([Q-062](SORU_CEVAP_HAFIZASI.md#q-062--goodrec-ve-spond-uyarlama-yönü)). Bunlar mevcut pilot işleri için tasarım referansıdır; yeni özellik veya ürün kuralı onayı değildir.
+
+- **Aşama 3 — VP-004, VP-006–VP-008:** Tek formlu maç yayımlamayı ve ayrı iptal onayını koru. Maç değiştiğinde güncel tarih, saat ve salonu; iptalde `Maç iptal edildi` durumunu mevcut detay ekranında anlaşılır göster. Asil, yedek ve bekleyen teklifi yalnız maç sahibinin listesinde ayrı, metinli başlıklarla göster. Spond’un grup, rol, davet veya silme adımlarını ekleme.
+- **Aşama 4 — VP-005, VP-009–VP-011:** [GoodRec’in](https://www.goodrec.com/) günlere ayrılan liste düzenini referans al: salon solda, saat ve metinle yer durumu sağda. Detayda tarih, saat, salon ve son ayrılma saatini kolay taranan bilgi bloklarında göster; ilgili ana eylem ekranın altına yakın olsun. Kayıt sunucuda kesinleşince durum listede ve detayda kalıcı biçimde görülsün. Örnek metinler: `2 asil yer açık`, `Asil yerin kesinleşti`, `Yedek listesindesin`, `Asil yer teklifi`, `Dolu`.
+- **Yedek teklifi — VP-010/VP-011:** [Spond’un](https://help.spond.com/app/en/articles/129730-features-in-events) sıradaki yedeğe kişisel teklif vermesi, mevcut v-plan akışı için davranış referansıdır. `12 asil + en fazla 2 yedek`, `Kabul et`/`Reddet`, 15 dakika veya maç başlangıcı sınırı ve teklif gizliliği korunur. GoodRec’in maç içi rotasyonu ve herkese açık boş yer bildirimi alınmaz.
+- **Aşama 5 — Manuel doğrulama:** Fiziksel Android’de Expo Go ve deneme hesaplarıyla bir kişinin yardım almadan maç yayımlayabildiğini, diğerinin maçı bulup katılabildiğini ve listeye döndüğünde asil, yedek, teklif veya dolu durumunu yardım almadan ayırt edebildiğini gözlemle. Yanlış eylemi, tereddüt edilen adımı ve ayrıca mesajla teyit ihtiyacını kaydet. Kontrast, büyük yazı, 48 × 48 dp dokunma hedefi ve TalkBack kontrolleri devam eder.
+
+Aşama 2’nin giriş/çıkış cihaz kontrolleri bu araştırmadan bağımsızdır. Türkçe, React Native Paper ve alt sekmesiz/fotoğrafsız ilk pilot korunur. Sohbet, ayrıntılı filtreler, ödeme ve gerçek push bu uyarlama kapsamında ilk teslime eklenmez.
+
 ## Teknik sınırlar ve kabul ölçütleri
 
 - **Altyapı:** Yerel sunucu ve yerel PostgreSQL; e-posta ve parola ile giriş. Yönetilen sağlayıcı, sunucu framework’ü ve dış erişim yöntemi seçilmedi. Ücretsiz katman veya yerel ortam tercih edilir; harcama önceden onaylanır.
@@ -82,18 +94,18 @@ Bu kural her aşama ve her yeni oturum içindir. Bir aşama birden fazla oturum 
 - **27 Aralık 2026 — Aşama 2 teknik seçimler:** Expo SDK 58 (`expo@58.1.5`, Expo Go’nun güncel SDK’sı), Expo Router, React Native Paper. Yerel sunucu Hono + `@hono/node-server`, `0.0.0.0:3000`. Kimlik: Better Auth e-posta/parola, uygulama içi kayıt kapalı. Veritabanı: `embedded-postgres` ile proje içi PostgreSQL 19, port 54329, veri `data/db`. Test koşucusu Vitest olarak kaldı. Vitest, React Native Flow kaynağını (`react-native/index.js`) ayrıştıramadı; mobil birim testi çalışmadı. Aday çözüm `jest-expo`; koşucu değiştirilmedi.
 - **27 Aralık 2026 — UI/UX becerileri:** Kullanıcı `frontend-design` ve `ui-ux-pro-max` kurulumunu istedi. İkisi de proje `.agents/skills/` altına kopyalandı. Her UI/UX işinde okunmaları `.cursor/rules/ui-ux-skills.mdc` ile zorunlu. Onaylı Paper, Türkçe arayüz ve MVP kapsamı bu becerilerin varsayılanlarının üstündedir.
 - **27 Aralık 2026 — Çıkış hatası:** Karşılama ekranında Çıkış başarısız olsa bile kullanıcı çıkış yapılmış sayılır ve giriş ekranı gösterilir (`SORU_CEVAP_HAFIZASI.md` Q-061).
+- **28 Aralık 2026 — Görsel ve davranış referansları:** [GoodRec ve Spond](#goodrec-ve-spond) önerileri mevcut Aşama 3–5 işlerine bağlandı. Ürün kapsamı ve teslim sırası değişmedi.
+- **28 Aralık 2026 — Aşama 2 kapanışı:** Kullanıcı fiziksel Android’de açılış, giriş ve çıkışı doğruladı (Q-063). `pnpm test` Vitest olarak kaldı; kendi yerel API’sini `vplan_test` üzerinde açıp kapatıyor. Gerçek React Native ekranını yükleyen temsili test için ayrı `pnpm test:native` (`jest-expo`) eklendi. PostgreSQL kapatma ve API sağlık uç noktası düzeltildi; migrasyon CLI sürümü `auth@1.7.32` olarak sabitlendi. Sonuçlar [`TESLIM_PLANI.md`](TESLIM_PLANI.md#aşama-2--çalışan-yerel-temel) içinde.
 
 ## Açık sorular
 
 Yanıtlanmış soruların tam listesi ve değişen yanıtlar: [`SORU_CEVAP_HAFIZASI.md`](SORU_CEVAP_HAFIZASI.md). Aşağıdakiler hâlâ açıktır.
 
 - **Gerçek pilot — Product Manager + kullanıcı:** Pilot grubu henüz yok. Grup ve organizatör bulunduğunda dış erişim yöntemi ve ortamı seçilecek. Bu karar yerel geliştirmeyi veya Android cihaz doğrulamasını bekletmez.
-- **Teknik temel:** 27 Aralık 2026 Aşama 2 turunda seçildi ve kayda geçti: Expo SDK 58, Hono, Better Auth, proje içi Embedded Postgres 19, `pnpm test` = Vitest. Ayrıntı karar günlüğünde.
-- **Aşama 2 ortamı:** Aynı yerel ağ, yerel PostgreSQL izni ve manuel kontrol sorumlusu 27 Aralık 2026 Aşama 2 turunda yanıtlandı (`SORU_CEVAP_HAFIZASI.md` Q-058 … Q-060). Harcama önceden onaylanır kuralı duruyor.
 
 ## MVP uygulama planı
 
-Planın sahibi **Project Manager**. Sıra bağımlılıkları gösterir; kapasite ve gerçek pilot tarihi bilinmediği için tarih taahhüdü yok. Aşamalar tamamlanmış değil; bir işi ancak aşağıdaki kanıtı varsa tamamlandı say. **İlk uygulanacak adım: Aşama 1’de hazır backlog ve ilk spec’i çıkarmak; bağımsız Aşama 2 araştırması bununla paralel yürüyebilir.**
+Planın sahibi **Project Manager**. Sıra bağımlılıkları gösterir; kapasite ve gerçek pilot tarihi bilinmediği için tarih taahhüdü yok. Bir işi ancak çıkış kanıtı varsa tamamlandı say. Güncel aşama durumu [`TESLIM_PLANI.md`](TESLIM_PLANI.md) içindedir.
 
 ### Aşama 1 — Pilot kapsamı ve işe hazırlık
 
@@ -105,25 +117,28 @@ Planın sahibi **Project Manager**. Sıra bağımlılıkları gösterir; kapasit
 
 - **Sorumlu:** Uygulayan model ile TDD ajanları; Project Manager ortam ve cihaz kanıtını izler.
 - **İş sırası:** Android’de mevcut Expo Go ile uyumlu Expo SDK’yı seç. Expo Router ve React Native Paper ile açılabilir iskeleti doğrula. Yerel sunucu ve yeniden kurulabilir PostgreSQL ortamı/migrasyonları, sentetik deneme hesapları ve e-posta/parola oturumu için bakımlı bir kimlik doğrulama çözümü kur. Sunucu tarafı oturum ve sahiplik kontrollerini tanımla. Android telefonun yerel sunucuya erişimini doğrula; telefondaki `localhost`’un geliştirici bilgisayarı olmadığını göz önünde bulundur. Dış ağ erişimi veya yayınlama bu aşamanın şartı değil.
-- **Test altyapısı:** `pnpm test` ile Vitest iş mantığı ve sunucu testlerini, seçilen Expo kurulumunda da temsili mobil testi çalıştırmayı kanıtla. [Expo’nun resmî birim testi rehberi](https://docs.expo.dev/develop/unit-testing/) `jest-expo` kullanır; Vitest’in mobil uyumluluğunu varsayma. Mobil test yolu çalışmazsa engeli ve aday çözümü kaydet; koşucuyu kendiliğinden değiştirme. Yerel test PostgreSQL’ine ayrı bağlantılarla eşzamanlı istek koşturulabildiğini ayrıca doğrula.
+- **Test altyapısı:** `pnpm test` ile Vitest iş mantığı ve sunucu testlerini, `pnpm test:native` ile [Expo’nun `jest-expo` yolu](https://docs.expo.dev/develop/unit-testing/) üzerinden temsili React Native ekran testini çalıştır. Yerel test PostgreSQL’ine ayrı bağlantılarla eşzamanlı istek koşturulabildiğini ayrıca doğrula.
 - **Çıkış kanıtı:** Fiziksel Android’de Expo Go ile açılış ve deneme hesabıyla oturum; sunucu/veritabanını ve ilgili testleri yeniden çalıştırma komutları; bağımsız test doğrulaması. Test koşucusunun eksik olması TDD’de kırmızı test kanıtı değildir.
 
 ### Aşama 3 — Organizatörün maçı yönetmesi
 
 - **Sorumlu:** Product Owner ve `spec-writer` → TDD test yazarı, kod yazarı ve doğrulayıcı.
 - **İş sırası:** Önce giriş yapmış kullanıcının tek formla ücretsiz voleybol maçı yayımlamasını ve paylaşılan maç verisi sözleşmesini tamamla. Sonra sahiplik kontrolleri ile katılımcı listesini, tarih/saat/salon güncellemelerini ve onaylı iptali ayrı spec’lerde ilerlet. Organizatör daveti veya yönetim ekranı açma. Uygulama durumu günceller; iptal ve önemli değişikliklerin ilk pilotta grup kanalından duyurulması organizatörün işidir.
+- **Tasarım referansı:** [GoodRec ve Spond](#goodrec-ve-spond) → tek form, değişiklik/iptal durumu ve maç sahibinin katılımcı listesi.
 - **Bağımlılık ve çıkış kanıtı:** Çalışan oturum ve test altyapısı gerekir. Form doğrulaması, başka hesabın düzenleme/iptal yapamaması ve güncellemede mevcut kayıtların korunması bağımsız test raporunda yer alır. Sahiplik kuralları ve veri sözleşmesi netleşince oyuncu liste/detayı paralel ilerleyebilir. Katılımcı davranışına bağlı senaryolar iki aşama birleşince ayrıca doğrulanır.
 
 ### Aşama 4 — Oyuncu, atomik kontenjan ve yedek teklifi
 
 - **Sorumlu:** Product Owner kural uçlarını netleştirir; mobil/sunucu TDD ajanları uygular ve doğrular.
 - **İş sırası:** Önce liste ve aynı maç için tek detay ekranı; ardından asile katılma, aynı ağ isteğinin güvenli tekrarı ve son ayrılma saati. Organizatörün kendi maçı da aynı katılım kuralını kullanır. Sonra ayrı yedek kaydı, sıra, yer tutma ve teklif kabulü/ret/süre dolumunu ekle. Bir teklif sürerken tutulan yer genel katılıma açık sayılmaz. Sunucu saati esas alınır; iptal edilmiş/başlamış maçta teklif yeni bir kayıt doğurmaz.
+- **Tasarım referansı:** [GoodRec ve Spond](#goodrec-ve-spond) → liste/detay düzeni, yazılı yer durumları ve kişisel yedek teklifi.
 - **Bağımlılık ve çıkış kanıtı:** Maç sözleşmesi ve gerçek test PostgreSQL’i gerekir. Ayrı bağlantılarla son asil/son yedek yer yarışında kapasite aşılmaz; tekrar ağ isteği ikinci kayıt açmaz. Ayrılma, doğrudan katılım, teklif kabulü, süre dolumu ve iptal arasındaki yarışlarda yalnızca geçerli sonuç kalır. İlgili kişinin kartında/detayında teklif görünür; başka hesaba görünmez. Bu kanıt mock’a dayandırılmaz. Yedek uç durumları, liste/detay veya doğrudan asil katılımını bekletmez.
 
 ### Aşama 5 — Android hazır olma, iPhone ve gerçek pilot
 
 - **Sorumlu:** Bağımsız doğrulayıcı test kanıtı; Project Manager fiziksel cihaz kanıtı; Product Manager gerçek pilot gözlemi.
 - **İlk hazır olma kapısı:** Tam test paketi ve PostgreSQL entegrasyon raporu geçer. Deneme hesaplarıyla fiziksel Android’de Expo Go üzerinden maç açma ve katılım manuel doğrulanır: asil, yedek, teklif, ayrılma, güncelleme/iptal ve dolu/hata durumları. Klavye, büyük yazı ve TalkBack kontrollerini gerçekleştir. Başarılı ve başarısız sonuçları, cihaz ve kapsamla birlikte kaydet. Bu kontrolün geçmesi, gerçek pilot tamamlandı anlamına gelmez.
+- **Kullanılabilirlik gözlemi:** [GoodRec ve Spond](#goodrec-ve-spond) bölümündeki manuel senaryoyu çekirdek Android kontrolünde uygula.
 - **iPhone kapısı:** Cihaz bulununca aynı çekirdek manuel akış doğrulanır ve sonuç ayrı kaydedilir. Bu sırada Android hazır olabilir; iki platform ancak iki fiziksel cihazın da kanıtı varsa tamamlanmış sayılır.
 - **Gerçek pilot:** Grup bulununca dış erişim yöntemi kararlaştırılır; ardından ilk gerçek maç denenir. Yer durumunun ayrı mesajla teyit edilmesi gerekip gerekmediğini gözlemle, kısa geri bildirim al ve bir sonraki denemeye karar ver. Grup veya erişim olmadan sadece yerel hazır olma raporlanır. Takip ve gerçek push bu MVP planından sonraki teslimdir; kart ödemesi daha sonra.
 
@@ -141,7 +156,7 @@ Planın sahibi **Project Manager**. Sıra bağımlılıkları gösterir; kapasit
 3. Kod yazarı her seferinde proje içindeki [`karpathy-guidelines`](.agents/skills/karpathy-guidelines/SKILL.md) ile sade ve kapsamı sınırlı çözüm üretir. [`clean-code`](.agents/skills/clean-code/SKILL.md) okunabilirlik için kullanılır. React Native istemci işinde [`vercel-react-native-skills`](.agents/skills/vercel-react-native-skills/SKILL.md), Expo ekranı/yerleşim/navigasyon veya yerel kontrol işinde ayrıca [`expo-native-ui`](.agents/skills/expo-native-ui/SKILL.md) uygulanır. Her UI veya UX işinde ayrıca [`ui-ux-pro-max`](.agents/skills/ui-ux-pro-max/SKILL.md) ve [`frontend-design`](.agents/skills/frontend-design/SKILL.md) okunur; `ui-ux-pro-max` araması `python3 .agents/skills/ui-ux-pro-max/scripts/search.py` ile yapılır. Sadece sunucu ya da saf iş mantığı için bu görsel rehberler yüklenmez. Kütüphane ve SDK kararlarını proje içindeki [`find-docs`](.agents/skills/find-docs/SKILL.md) ile güncel belgelerden doğrula; rehberler onaylı Paper ve `FlatList` tercihlerinin yerine geçmez.
 4. Her devirde spec ve test yollarını, kırmızı/yeşil komutu ve sonucunu, değişen dosyaları, açık engelleri ve yapılmamış cihaz kontrollerini kaydet. Test dosyalarını gevşetme; otomatik uçtan uca test ekleme veya çalıştırma. Fiziksel cihaz kontrolü manueldir. Commit/push veya harcama yapma; kullanıcı aksini açıkça istemedikçe uygulama işlerini yerel tut.
 
-Aşama 1 çıkış kanıtı mevcut: `BACKLOG.md`, `specs/phase-1/sign-in.md` ve `TESLIM_PLANI.md`. Uygulama iskeleti, sağlayıcı hesabı ve gerçek test kanıtı henüz yok. Sıradaki iş Aşama 2 yerel temeldir. Deneme hesapları kullanmak gerçek pilotun yapıldığı anlamına gelmez.
+Aşama 1 ve 2 çıkış kanıtları [`TESLIM_PLANI.md`](TESLIM_PLANI.md) içindedir. Sıradaki teslim işi Aşama 3’te, VP-002 bağımlılığıyla birlikte maç yayımlamayı hazırlamaktır. Deneme hesapları kullanmak gerçek pilotun yapıldığı anlamına gelmez.
 
 ## İnternette doğrulanan React Native / Expo ajan becerileri
 

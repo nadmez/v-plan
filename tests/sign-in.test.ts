@@ -147,14 +147,22 @@ vi.mock("expo-constants", () => ({
 }));
 
 type ScreenModule = { default: ComponentType };
+type ModuleWithLoader = typeof Module & {
+  _load: (
+    this: typeof Module,
+    request: string,
+    parent: NodeModule | null | undefined,
+    isMain?: boolean
+  ) => unknown;
+};
 
 const require = createRequire(import.meta.url);
 const rnWeb = require("react-native-web");
-const originalLoad = Module._load;
-Module._load = function patchedLoad(
-  request: string,
-  parent: NodeModule,
-  isMain: boolean
+const originalLoad = (Module as ModuleWithLoader)._load;
+(Module as ModuleWithLoader)._load = function patchedLoad(
+  request,
+  parent,
+  isMain
 ) {
   if (request === "react-native") {
     return rnWeb;
@@ -168,7 +176,7 @@ Module._load = function patchedLoad(
     }
   }
   return originalLoad.call(this, request, parent, isMain);
-} as typeof Module._load;
+};
 
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;

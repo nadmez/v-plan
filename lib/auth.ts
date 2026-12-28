@@ -50,8 +50,10 @@ const restoreTrustedExpoOrigin = {
   },
 };
 
+export const authPool = new Pool({ connectionString: databaseUrl });
+
 export const auth = betterAuth({
-  database: new Pool({ connectionString: databaseUrl }),
+  database: authPool,
   secret: process.env.BETTER_AUTH_SECRET,
   baseURL: process.env.BETTER_AUTH_URL ?? "http://127.0.0.1:3000",
   trustedOrigins,

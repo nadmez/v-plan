@@ -8,6 +8,9 @@ const unusedEmail = "yeni-kayit@vplan.local";
 const unknownEmail = "yok@vplan.local";
 
 type JsonObject = Record<string, unknown>;
+type RequestApp = {
+  request: (path: string, init?: RequestInit) => Response | Promise<Response>;
+};
 
 function preserveTestDatabaseUrl(): void {
   const testDatabaseUrl = process.env.DATABASE_URL;
@@ -74,7 +77,7 @@ function userEmailFrom(body: JsonObject | null): string | undefined {
 }
 
 async function postJson(
-  app: { request: (path: string, init?: RequestInit) => Promise<Response> },
+  app: RequestApp,
   path: string,
   body: JsonObject,
   cookie = ""
@@ -93,7 +96,7 @@ async function postJson(
 }
 
 async function signIn(
-  app: { request: (path: string, init?: RequestInit) => Promise<Response> },
+  app: RequestApp,
   email: string,
   password: string
 ): Promise<Response> {
@@ -101,7 +104,7 @@ async function signIn(
 }
 
 async function signUp(
-  app: { request: (path: string, init?: RequestInit) => Promise<Response> },
+  app: RequestApp,
   email: string,
   password: string
 ): Promise<Response> {
@@ -112,10 +115,7 @@ async function signUp(
   });
 }
 
-async function checkSession(
-  app: { request: (path: string, init?: RequestInit) => Promise<Response> },
-  cookie = ""
-): Promise<Response> {
+async function checkSession(app: RequestApp, cookie = ""): Promise<Response> {
   const headers: Record<string, string> = {};
   if (cookie) {
     headers.cookie = cookie;

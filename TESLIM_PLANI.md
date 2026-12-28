@@ -1,15 +1,22 @@
 # v-plan — Teslim planı
 
-Son güncelleme: 27 Aralık 2026  
+Son güncelleme: 28 Aralık 2026
+
 Plan sahibi: Project Manager  
 Kaynaklar: [`PROJE_HAFIZASI.md`](PROJE_HAFIZASI.md), [`SORU_CEVAP_HAFIZASI.md`](SORU_CEVAP_HAFIZASI.md), [`BACKLOG.md`](BACKLOG.md), [`specs/phase-1/sign-in.md`](specs/phase-1/sign-in.md). Bu dosya kaynak aşama planını kopyalamaz; mevcut durumu, kanıtı, riskleri ve sıradaki işi izler. Yanıtlanmış soru için `SORU_CEVAP_HAFIZASI.md` dosyasına bakılır.  
 Tarih ve efor taahhüdü yok. Kapasite ve gerçek pilot tarihi bilinmiyor.
 
 ## Durum özeti
 
-**Aşama 2 cihaz kontrolü yapıldı.** Kullanıcı 27 Aralık 2026’da fiziksel Android’de Expo Go ile uygulamayı açtı ve `oyuncu1@vplan.local` ile oturum açtı. İlk denemede hatalı giriş genel hata gösterdi; sonraki deneme başarılı oldu. Ekran görüntülerinde gövde metni ve hata metni neredeyse görünmüyor. Aşama 2 işlevsel oturum kanıtı var; okunabilirlik kusuru açık.
+**Aşama 2 tamamlandı (28 Aralık 2026).** Kullanıcı güncel giriş, açılış ve çıkışı fiziksel Android’de doğruladı (Q-063). Bağımsız doğrulayıcı temiz PostgreSQL 19 test ortamında Vitest’i iki kez 100/100, Expo mobil testini 1/1 ve TypeScript kontrolünü başarılı buldu. Android paket çıktısı ve kilitli bağımlılık kurulumu da geçti.
 
-**Sıradaki iş:** Kullanıcının karşılama ekranındaki `Çıkış` eylemini fiziksel Android Expo Go’da denemesi. Spec: [`specs/phase-1/sign-out.md`](specs/phase-1/sign-out.md). Bağımsız `pnpm test` 6 dosya, 99/99 geçti. Çıkış hatasında kullanıcı yine giriş ekranına döner (Q-061). Cihaz doğrulaması henüz yok. Expo Go giriş düzeltmesinin telefon kontrolü de açık.
+**Sıradaki iş:** Aşama 3’te VP-004 maç yayımlama akışını hazırlamak; önce mevcut VP-002 görünen ad bağımlılığını tamamlamak. Bu turda Aşama 3 uygulamasına başlanmadı.
+
+**28 Aralık 2026 — Aşama 2 denetimi (fd55b9f):** Aşama kapatılmadı. Geçici PostgreSQL 19 kümesinde geliştirme ve test veritabanları sıfırdan oluşturuldu; şema ve deneme hesapları hazırlandı. Yerel giriş `200`, oturumsuz oturum sorgusu `401` döndü; güncel Android paket çıktısı üretildi. `pnpm test` mevcut ayarla 94/99, istemci açıkça localhost’taki test API’sine yönlendirilince 6 dosyada 99/99 geçti. Denetimde Wi-Fi adresi `192.168.0.6`, yerel API ayarı `192.168.0.8` idi. Güncel fiziksel Android giriş/okunabilirlik/çıkış kontrolü ve temsili yerel mobil test açık. Ek bulgular: `db:stop` → `ERR_PACKAGE_PATH_NOT_EXPORTED`, `tsc --noEmit` → test dosyalarında tip hataları, `/api/health` → `404`. Denetim uygulama kodunu, ortam ayarını ve testleri değiştirmedi.
+
+**28 Aralık 2026 — Aşama 2 teyidi ve ürün araştırması:** Kullanıcı Aşama 2’de olduğumuzu teyit etti. Product Manager, [GoodRec’in maç keşfi ve detayını](https://www.goodrec.com/) görsel referans, [Spond’un sıradaki yedeğe teklifini](https://help.spond.com/app/en/articles/129730-features-in-events) davranış referansı olarak inceledi. GoodRec’in [voleyboldaki 14 yeri](https://www.goodrec.com/open-play-volleyball) maça gelen 12 saha oyuncusu ve iki rotasyon oyuncusu içindir; [dolu maç bildirimi](https://support.goodrec.com/en/articles/16811181-the-game-i-want-is-full-can-i-still-get-in) herkese gider ve yer ayırmaz. İnceleme resmî siteler, mağaza görselleri ve yardım belgeleriyle sınırlı; canlı uygulama veya cihaz testi değil. Bu inceleme uygulama kapsamını, teslim sırasını ve açık cihaz kontrollerini değiştirmedi.
+
+**Araştırmanın devri:** Kullanıcı önerileri olumlu karşıladı. [Tasarım yönü](PROJE_HAFIZASI.md#goodrec-ve-spond), [mevcut backlog işlerine](BACKLOG.md) ve aşağıdaki Aşama 3–5’e bağlandı. Aşama 2’ye yeni uygulama işi eklenmedi. Bu uyarlamalar için spec, TDD ve cihaz doğrulaması henüz yapılmadı.
 
 Aşama 1 çıkış kanıtı:
 
@@ -22,27 +29,26 @@ Aşama 1 çıkış kanıtı:
 
 ## Tamamlanan işler ve kanıt
 
-| İş                                       | Kanıt                                                   | Not                                                                                                                            |
-| ---------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Onaylı ürün kapsamı ve kararlar          | [`PROJE_HAFIZASI.md`](PROJE_HAFIZASI.md)                | Plan ve karar kaydı. Uygulama kanıtı değil.                                                                                    |
-| İlk teslim backlog’u                     | [`BACKLOG.md`](BACKLOG.md)                              | VP-001 … VP-011 Hazır. VP-002 … VP-011 için spec dosyaları henüz yok.                                                          |
-| Kapsam dışı ve blokeler                  | [`BACKLOG.md`](BACKLOG.md)                              | Aşama 1 çıkış metni var.                                                                                                       |
-| İlk spec                                 | [`specs/phase-1/sign-in.md`](specs/phase-1/sign-in.md)  | VP-001. Spec varlığı TDD’nin başladığı anlamına gelmez.                                                                        |
-| Aşama 1                                  | Yukarıdaki dört kanıt                                   | Yalnızca dosya varlığıyla kapatıldı. Test veya cihaz sonucu yok.                                                               |
-| Fiziksel Android telefon + Expo Go       | Kullanıcı teyidi, 27 Aralık 2026                        | Cihaz mevcut.                                                                                                                  |
-| Aşama 2 Android Expo Go açılış ve oturum | Kullanıcı ekran görüntüleri, 27 Aralık 2026 21:28–21:29 | Uygulama açıldı. Hatalı giriş genel hata gösterdi. `oyuncu1@vplan.local` oturumu açıldı. Gövde ve hata metni düşük kontrastlı. |
+| İş                                       | Kanıt                                                             | Not                                                                                                                            |
+| ---------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Onaylı ürün kapsamı ve kararlar          | [`PROJE_HAFIZASI.md`](PROJE_HAFIZASI.md)                          | Plan ve karar kaydı. Uygulama kanıtı değil.                                                                                    |
+| İlk teslim backlog’u                     | [`BACKLOG.md`](BACKLOG.md)                                        | VP-001 … VP-011 Hazır. VP-002 … VP-011 için spec dosyaları henüz yok.                                                          |
+| Kapsam dışı ve blokeler                  | [`BACKLOG.md`](BACKLOG.md)                                        | Aşama 1 çıkış metni var.                                                                                                       |
+| İlk spec                                 | [`specs/phase-1/sign-in.md`](specs/phase-1/sign-in.md)            | VP-001. Spec varlığı TDD’nin başladığı anlamına gelmez.                                                                        |
+| Aşama 1                                  | Yukarıdaki dört kanıt                                             | Yalnızca dosya varlığıyla kapatıldı. Test veya cihaz sonucu yok.                                                               |
+| Fiziksel Android telefon + Expo Go       | Kullanıcı teyidi, 27 Aralık 2026                                  | Cihaz mevcut.                                                                                                                  |
+| Aşama 2 Android Expo Go açılış ve oturum | Kullanıcı ekran görüntüleri, 27 Aralık 2026 21:28–21:29           | Uygulama açıldı. Hatalı giriş genel hata gösterdi. `oyuncu1@vplan.local` oturumu açıldı. Gövde ve hata metni düşük kontrastlı. |
+| Aşama 2 Android güncel akış              | Kullanıcı teyidi, 28 Aralık 2026 (Q-063)                          | Açılış, giriş sayfası ve normal çıkış çalışıyor. Aşama 5 çekirdek maç/pilot kontrolü değil.                                    |
+| Aşama 2 yerel PostgreSQL                 | `pnpm db:start`; iki ayrı bağlantı testi                          | Port 54329. Homebrew/Docker yok; `embedded-postgres` kullanıldı.                                                               |
+| Aşama 2 sunucu ve oturum                 | Yerel giriş 200, oturumsuz oturum sorgusu 401, `/api/health` 200. | Sağlık ucu yalnızca API’nin istek alabildiğini gösterir; PostgreSQL’i yoklamaz.                                                |
+| Bağımsız Vitest raporu                   | `pnpm test`: 7 dosya, 100/100, iki çalıştırma.                    | 28 Aralık 2026.                                                                                                                |
 
-| Aşama 2 yerel PostgreSQL | `pnpm db:start`; iki ayrı bağlantı testi | Port 54329. Homebrew/Docker yok; `embedded-postgres` kullanıldı. |
-| Aşama 2 sunucu ve oturum | `pnpm test` 9/9; LAN `http://192.168.0.8:3000/api/health`; deneme girişi 200 | Cihaz oturumu henüz yok. |
-| Bağımsız Vitest raporu | Doğrulayıcı `pnpm test`: 3 dosya, 9 test, geçti | 27 Aralık 2026. |
-
-Henüz yok: VP-002 … VP-011 spec dosyaları. Android giriş ekranı kontrastı henüz düzeltilmedi.
+VP-003’ün çıkış spec’i mevcut; oturumun sürmesi ve maç ekranı korumasının spec’leri henüz yok. VP-002 ve VP-004 … VP-011 spec’leri henüz yok.
 
 ## Sıradaki iş
 
-1. **Yeniden tasarlanan ekranlar:** Giriş `/sign-in` ve oturum `/` ayrıldı. Kontrast ve hata rengi web’de kontrol edildi. Fiziksel Android kontrolü bekleniyor.
-2. **VP-001 ürün TDD’si:** Spec hazır. Aşama 2 oturum kanıtı oluştu.
-3. Aşama 2 ortam soruları yanıtlandı: aynı yerel ağ evet; yerel PostgreSQL izni var; manuel telefon kontrollerini kullanıcı yapacak.
+1. **VP-002:** İlk girişte görünen ad davranışının spec ve TDD’si.
+2. **VP-004:** Tek formda maç yayımlama ve ortak maç veri sözleşmesi.
 
 ## Kilometre taşları
 
@@ -63,11 +69,12 @@ Sıra bağımlılığa göredir. Tarih yok.
 - **Hedef:** Yerel sunucu, oturum, test çalıştırıcı ve Android Expo Go açılışının kanıtlanması.
 - **Beklenen çıktı:** Yeniden çalıştırılabilir yerel ortam komutları; fiziksel Android’de Expo Go ile açılış ve deneme hesabı oturumu; bağımsız test doğrulaması.
 - **Sorumlu:** Uygulayan model ve TDD ajanları; Project Manager ortam ve cihaz kanıtını izler. Manuel telefon kontrolünü **kullanıcı** yapacak.
-- **Bağımlılık:** Aşama 1 çıkış kanıtı mevcut. Teknik seçimler henüz yapılmadı.
+- **Bağımlılık:** Aşama 1 çıkış kanıtı mevcut. Teknik seçimler [proje hafızasında](PROJE_HAFIZASI.md#karar-günlüğü) kayıtlı.
 - **Çıkış koşulu:** Oturum, sunucu ve test altyapısı bağımsız doğrulayıcı raporuyla kanıtlanır. Test koşucusunun eksik olması kırmızı test kanıtı sayılmaz.
-- **Doğrulama kanıtı:** Vitest 9/9 geçti. LAN sağlık ve deneme girişi bilgisayardan doğrulandı. Fiziksel cihaz kontrolü henüz yok.
-- **Yeniden çalıştırma:** `pnpm db:start` (süreç açık kalır), `pnpm db:migrate`, `DATABASE_URL=postgres://vplan:vplan@127.0.0.1:54329/vplan_test pnpm db:migrate`, `pnpm db:seed`, test DB için `DATABASE_URL=$TEST_DATABASE_URL pnpm db:seed`, `pnpm server`, `pnpm start`, `pnpm test`.
-- **Ürün TDD’si:** VP-001 dahil Hazır maddeler, Aşama 2 oturum ve test kanıtı olmadan TDD’ye alınmaz.
+- **Doğrulama kanıtı:** Bağımsız doğrulayıcı, elle API başlatmadan ve kasıtlı olarak geçersiz LAN ayarıyla `pnpm test` için 7 dosya/100 testin iki kez geçtiğini doğruladı. Gerçek test PostgreSQL’inde kapatma sonrası bağlantı reddedildi; yeniden başlatmada iki deneme kaydı korundu. `pnpm test:native` 1/1, `pnpm exec tsc --noEmit`, `pnpm install --frozen-lockfile` ve Android paket üretimi geçti. Fiziksel Android açılış/giriş/çıkış kullanıcı teyidi: Q-063.
+- **Spec ve test kanıtı:** [Tekrarlanabilir Vitest](specs/phase-2/repeatable-vitest.md): denetim 94/99 → kendi yerel API’siyle 100/100. [Sağlık ucu](specs/phase-2/api-health.md): `tests/api-health.test.ts` önce 404, şimdi 200. [PostgreSQL kapatma](specs/phase-2/local-postgres-shutdown.md): önce paket yolu hatası, şimdi temiz kapanış ve veri korunumu. [Mobil test](specs/phase-2/native-test.md): komut önceden yoktu; `tests-native/sign-in.test.tsx` şimdi Expo Jest ile geçiyor. Bağımsız doğrulamada iki yeni testin dosya özeti ve tipleri düzeltilen üç testin derlenmiş JavaScript’i değişmedi.
+- **Yeniden çalıştırma:** `pnpm db:start` (süreç açık kalır). Geliştirme DB’si için `pnpm --env-file .env db:migrate` ve `pnpm --env-file .env db:seed`; test DB’si için aynı komutları `DATABASE_URL=postgres://vplan:vplan@127.0.0.1:54329/vplan_test` önekiyle çalıştır. `pnpm test` kendi test API’sini yönetir; `pnpm test:native` ve `pnpm exec tsc --noEmit` ayrı komutlardır. DB’yi durdurmak için `pnpm db:stop`. Uygulamayı elle denemek için `pnpm server`, `pnpm start` ve telefondan ulaşılabilen güncel LAN adresi gerekir.
+- **Ürün TDD’si:** Aşama 2 altyapı bağımlılığı kapandı. Aşama 3’ün ürün bağımlılıkları devam ediyor.
 
 ### Aşama 3 — Organizatörün maçı yönetmesi
 
@@ -75,6 +82,7 @@ Sıra bağımlılığa göredir. Tarih yok.
 - **Beklenen çıktı:** İlgili spec’ler ve bağımsız test raporları.
 - **Sorumlu:** Product Owner, `spec-writer`, TDD test yazarı, kod yazarı, bağımsız doğrulayıcı.
 - **Bağımlılık:** Aşama 2 oturum ve test kanıtı. Backlog: VP-004, VP-006, VP-007, VP-008. Spec yolları backlog’da; dosyalar henüz yok.
+- **Araştırma devri:** VP-004 ve VP-006–VP-008 için tek form, güncelleme/iptal bilgisinin görünürlüğü ve maç sahibinin katılımcı listesi. [Tasarım yönü](PROJE_HAFIZASI.md#goodrec-ve-spond).
 - **Çıkış koşulu:** Form, sahiplik ve güncellemede kayıt koruma davranışları bağımsız test raporunda yer alır.
 - **Doğrulama kanıtı:** Henüz yok.
 
@@ -84,6 +92,7 @@ Sıra bağımlılığa göredir. Tarih yok.
 - **Beklenen çıktı:** İlgili spec’ler; gerçek test PostgreSQL’i ile eşzamanlılık kanıtı.
 - **Sorumlu:** Product Owner; mobil/sunucu TDD ajanları; bağımsız doğrulayıcı.
 - **Bağımlılık:** Aşama 2 test PostgreSQL’i; VP-004 maç sözleşmesi. Backlog: VP-005, VP-009, VP-010, VP-011. Spec yolları backlog’da; dosyalar henüz yok.
+- **Araştırma devri:** VP-005 için GoodRec referanslı liste/detay; VP-009–VP-011 için kalıcı yazılı katılım durumu ve Spond referanslı kişisel yedek teklifi. [Tasarım yönü](PROJE_HAFIZASI.md#goodrec-ve-spond).
 - **Çıkış koşulu:** Kapasite yarışı ve tekrar istekleri mock’a dayanmayan test kanıtıyla doğrulanır.
 - **Doğrulama kanıtı:** Henüz yok.
 
@@ -94,6 +103,7 @@ Sıra bağımlılığa göredir. Tarih yok.
 - **Sorumlu:** Bağımsız doğrulayıcı (test); Project Manager (cihaz kaydı); Product Manager (gerçek pilot gözlemi). Manuel kontrolü kimin yapacağı **atanacak**.
 - **Bağımlılık:** Aşama 3 ve 4 kanıtı. Android telefon + Expo Go mevcut. iPhone henüz yok.
 - **Çıkış koşulu:** İlk hazır olma için geçen bağımsız test raporu **ve** eldeki fiziksel cihazda Expo Go ile çekirdek maç açma/katılımın manuel doğrulanması gerekir. `iPhone ve Android doğrulaması tamamlandı` yalnızca iki fiziksel platform kanıtı varsa yazılır.
+- **Kullanılabilirlik kontrolü:** Aşama 3–4 uygulandığında çekirdek Android testine yardım almadan maç yayımlama ve oyuncunun listeye dönüp kendi yer durumunu anlayabilmesi gözlemini ekle. [Manuel senaryo](PROJE_HAFIZASI.md#goodrec-ve-spond).
 - **Doğrulama kanıtı:** Henüz yok. Cihaz kontrolü yapılmadı; sonuç yazılmaz.
 - **Gerçek pilot:** Grup yok. Yerel hazır olma, gerçek pilot tamamlandı anlamına gelmez.
 
@@ -101,55 +111,53 @@ Sıra bağımlılığa göredir. Tarih yok.
 
 Kabul kriterleri [`BACKLOG.md`](BACKLOG.md) ve [`specs/phase-1/sign-in.md`](specs/phase-1/sign-in.md) altındadır; buraya kopyalanmaz.
 
-| Kimlik | Durum  | Spec                                                       | TDD                                                 |
-| ------ | ------ | ---------------------------------------------------------- | --------------------------------------------------- |
-| VP-001 | Hazır  | [`specs/phase-1/sign-in.md`](specs/phase-1/sign-in.md) var | Aşama 2 oturum ve test kanıtını bekler              |
-| VP-002 | Hazır  | `specs/phase-1/display-name.md` henüz yok                  | VP-001 ve Aşama 2                                   |
-| VP-003 | Hazır  | önerilen yollar backlog’da; dosya yok                      | VP-001 ve Aşama 2                                   |
-| VP-004 | Hazır  | `specs/phase-1/publish-match.md` henüz yok                 | VP-001, VP-002 ve Aşama 2                           |
-| VP-005 | Hazır  | önerilen yollar backlog’da; dosya yok                      | VP-001, VP-003, VP-004 ve Aşama 2                   |
-| VP-006 | Hazır  | `specs/phase-1/update-match.md` henüz yok                  | VP-004 ve Aşama 2                                   |
-| VP-007 | Hazır  | `specs/phase-1/cancel-match.md` henüz yok                  | VP-004 ve Aşama 2                                   |
-| VP-008 | Hazır  | `specs/phase-1/owner-participant-list.md` henüz yok        | VP-004 ve Aşama 2                                   |
-| VP-009 | Hazır  | önerilen yollar backlog’da; dosya yok                      | VP-003, VP-004, VP-005 ve Aşama 2 test PostgreSQL’i |
-| VP-010 | Hazır  | `specs/phase-1/join-waitlist.md` henüz yok                 | VP-009 ve Aşama 2                                   |
-| VP-011 | Hazır  | önerilen yollar backlog’da; dosya yok                      | VP-009, VP-010 ve Aşama 2                           |
-| VP-012 | Taslak | yok                                                        | İlk teslim Hazır işi değil                          |
-| VP-013 | Taslak | yok                                                        | İlk teslim Hazır işi değil                          |
-| VP-014 | Taslak | yok                                                        | İlk iki teslim dışı                                 |
+| Kimlik | Durum  | Spec                                                                              | TDD                                                            |
+| ------ | ------ | --------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| VP-001 | Hazır  | [`specs/phase-1/sign-in.md`](specs/phase-1/sign-in.md) var                        | Testler ve fiziksel Android giriş kontrolü geçti               |
+| VP-002 | Hazır  | `specs/phase-1/display-name.md` henüz yok                                         | VP-001 ve Aşama 2                                              |
+| VP-003 | Hazır  | [`specs/phase-1/sign-out.md`](specs/phase-1/sign-out.md); diğer yollar backlog’da | Çıkış doğrulandı; oturumun sürmesi ve maç ekranı koruması açık |
+| VP-004 | Hazır  | `specs/phase-1/publish-match.md` henüz yok                                        | VP-001, VP-002 ve Aşama 2                                      |
+| VP-005 | Hazır  | önerilen yollar backlog’da; dosya yok                                             | VP-001, VP-003, VP-004 ve Aşama 2                              |
+| VP-006 | Hazır  | `specs/phase-1/update-match.md` henüz yok                                         | VP-004 ve Aşama 2                                              |
+| VP-007 | Hazır  | `specs/phase-1/cancel-match.md` henüz yok                                         | VP-004 ve Aşama 2                                              |
+| VP-008 | Hazır  | `specs/phase-1/owner-participant-list.md` henüz yok                               | VP-004 ve Aşama 2                                              |
+| VP-009 | Hazır  | önerilen yollar backlog’da; dosya yok                                             | VP-003, VP-004, VP-005 ve Aşama 2 test PostgreSQL’i            |
+| VP-010 | Hazır  | `specs/phase-1/join-waitlist.md` henüz yok                                        | VP-009 ve Aşama 2                                              |
+| VP-011 | Hazır  | önerilen yollar backlog’da; dosya yok                                             | VP-009, VP-010 ve Aşama 2                                      |
+| VP-012 | Taslak | yok                                                                               | İlk teslim Hazır işi değil                                     |
+| VP-013 | Taslak | yok                                                                               | İlk teslim Hazır işi değil                                     |
+| VP-014 | Taslak | yok                                                                               | İlk iki teslim dışı                                            |
 
 Ürün kuralı blokesi olan ilk teslim maddesi yok.
 
 ## Doğrulama
 
-| Kontrol                                             | Sonuç                                                                                                                                                                   |
-| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bağımsız Vitest / `pnpm test` raporu                | TDD pipeline sonrası geçti. 4 dosya, 43 test. 27 Aralık 2026.                                                                                                           |
-| Mobil test yolu (Vitest)                            | Çalışmadı. Vitest/`rolldown`, `react-native/index.js` içindeki Flow sözdizimini ayrıştıramadı. Aday: `jest-expo`. `pnpm test` Vitest olarak kaldı.                      |
-| Fiziksel Android + Expo Go Aşama 2 açılış ve oturum | Geçti, 27 Aralık 2026. Uygulama açıldı; hatalı giriş genel hata gösterdi; `oyuncu1` oturumu açıldı. Gövde ve hata metni düşük kontrastlı. Çekirdek maç akışı henüz yok. |
-| Fiziksel iPhone + Expo Go                           | Cihaz yok. Kontrol yapılmadı.                                                                                                                                           |
-| İlk hazır olma kontrolü                             | Geçmedi. Test raporu ve cihaz kanıtı yok.                                                                                                                               |
-| İki platform doğrulaması                            | Tamamlanmadı.                                                                                                                                                           |
+| Kontrol                              | Sonuç                                                                                                                      |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| Bağımsız Vitest / `pnpm test` raporu | 28 Aralık 2026: 7 dosya, 100/100; iki çalıştırma.                                                                          |
+| Mobil test / `pnpm test:native`      | Expo SDK 58 `jest-expo`: 1/1. Vitest mobil koşucuya dönüştürülmedi.                                                        |
+| Fiziksel Android + Expo Go Aşama 2   | 28 Aralık 2026: açılış, giriş ve normal çıkış kullanıcı tarafından doğrulandı. Çekirdek maç akışı Aşama 5’te doğrulanacak. |
+| Fiziksel iPhone + Expo Go            | Cihaz yok. Kontrol yapılmadı.                                                                                              |
+| İlk hazır olma kontrolü              | Geçmedi. Test raporu ve cihaz kanıtı yok.                                                                                  |
+| İki platform doğrulaması             | Tamamlanmadı.                                                                                                              |
 
 Sıradaki cihaz eylemi (Aşama 2 ve ürün akışı hazır olunca): çekirdek akışı fiziksel Android’de Expo Go ile manuel dene; sonucu, başarılı veya başarısız, bu dosyaya kaydet. Henüz yapılmamış kontrol sonuç olarak yazılmaz.
 
 ## Açık riskler ve blokeler
 
-| Konu                                                             | Etki                                                                           | Takip sahibi                | Sıradaki adım                                                                                          |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Android giriş ekranında gövde ve hata metni neredeyse görünmüyor | Pilot kullanılabilirliği düşer; hata durumu ayırt edilemez                     | Uygulayan model + kullanıcı | Kontrastı düzelt; hata metnini ayrı renkle göster                                                      |
-| Vitest mobil yolu başarısız                                      | Temsili mobil birim testi yok                                                  | Uygulayan model             | `jest-expo` aday olarak kayıtlı; koşucu kullanıcı kararı olmadan değişmez                              |
-| iPhone henüz yok                                                 | İki platform doğrulaması açık kalır; Android ilk denemesini bekletmez          | Project Manager             | Cihaz gelince aynı çekirdek akışı Expo Go ile tekrarla ve sonucu ayrı kaydet                           |
-| Gerçek pilot grubu yok                                           | Gerçek pilot gözlemi yapılamaz; yerel geliştirme ve Android denemesi beklenmez | Product Manager + kullanıcı | Grup bulununca dış erişim yöntemini seç                                                                |
-| Vitest mobil yolu kanıtlanmadı                                   | Temsili mobil test çalışmayabilir                                              | Uygulayan model             | Seçilen Expo kurulumunda mobil testi dene; çalışmazsa engeli kaydet, koşucuyu kendiliğinden değiştirme |
-| Harcama                                                          | Önceden kullanıcı onayı yoksa harcama yapılmaz                                 | Kullanıcı                   | Ücretli katman veya servis gerekirse önce onay iste                                                    |
+| Konu                                                                    | Etki                                                                           | Takip sahibi                | Sıradaki adım                                                                |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------- | ---------------------------------------------------------------------------- |
+| Android hata metni ve erişilebilirlik için ayrı güncel cihaz kanıtı yok | Aşama 5 kullanılabilirlik kontrolünde doğrulanmalı                             | Uygulayan model + kullanıcı | Hatalı giriş mesajı, büyük yazı ve TalkBack’i fiziksel cihazda kontrol et    |
+| iPhone henüz yok                                                        | İki platform doğrulaması açık kalır; Android ilk denemesini bekletmez          | Project Manager             | Cihaz gelince aynı çekirdek akışı Expo Go ile tekrarla ve sonucu ayrı kaydet |
+| Gerçek pilot grubu yok                                                  | Gerçek pilot gözlemi yapılamaz; yerel geliştirme ve Android denemesi beklenmez | Product Manager + kullanıcı | Grup bulununca dış erişim yöntemini seç                                      |
+| Harcama                                                                 | Önceden kullanıcı onayı yoksa harcama yapılmaz                                 | Kullanıcı                   | Ücretli katman veya servis gerekirse önce onay iste                          |
 
 ## Cihaz hazırlığı
 
-- **Android:** Fiziksel telefon ve Expo Go mevcut. 27 Aralık 2026’da Expo Go ile açılış ve deneme hesabı oturumu doğrulandı. Giriş ekranı kontrastı yetersiz.
+- **Android:** Fiziksel telefon ve Expo Go mevcut. 28 Aralık 2026’da açılış, giriş ve çıkış kullanıcı tarafından yeniden doğrulandı. Kontrast ve diğer erişilebilirlik durumları için ayrıntılı kontrol Aşama 5’te.
 - **iPhone:** Daha sonra gelecek. Doğrulama kapsamda kalır; ayrı fiziksel kanıt ister.
 - **Manuel kontrol sorumlusu:** Kullanıcı.
-- **Yerel ağ:** Kullanıcı telefon ile bu bilgisayarın aynı yerel ağda olduğunu doğruladı. Bilgisayar LAN adresi bu turda `192.168.0.8` göründü.
+- **Yerel ağ:** Telefon ve bilgisayar aynı ağda olmalı. Wi-Fi adresi değişirse Expo Go için `.env` içindeki `EXPO_PUBLIC_API_URL` güncel LAN adresini göstermeli; Vitest bu ayara bağlı değildir.
 
 ## İhtiyaç duyulan kararlar
 
