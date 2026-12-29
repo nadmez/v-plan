@@ -269,7 +269,7 @@ describe("participants of the owner's match", () => {
 
       await signInWithEmail(viewer.email, viewer.password);
       const sawList = watchPage(() =>
-        /Asil|Yedek|Bekleyen teklif|Fatma Çelik|Katılımcılar yüklenemedi/.test(
+        /Asil \(\d+\)|Yedek \(\d+\)|Bekleyen teklif \(\d+\)|Katılımcılar|Fatma Çelik|Katılımcılar yüklenemedi/.test(
           visibleText()
         )
       );

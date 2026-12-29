@@ -94,9 +94,87 @@ async function readFields(c: Context): Promise<Record<string, unknown>> {
   return typeof body === "object" && body !== null ? { ...body } : {};
 }
 
+type PlayerMatchStatus = "main" | "reserve" | "offer" | null;
+
+type MatchAvailabilityRow = StoredMatch & {
+  mainCount: number;
+  reserveCount: number;
+  activeOfferCount: number;
+  myStatus: PlayerMatchStatus;
+  offerExpiresAt: Date | null;
+};
+
+function toAvailabilityFields(row: {
+  mainCount: number;
+  reserveCount: number;
+  activeOfferCount: number;
+  myStatus: PlayerMatchStatus;
+  offerExpiresAt: Date | null;
+}) {
+  return {
+    mainAvailable: Math.max(
+      0,
+      mainCapacity - row.mainCount - row.activeOfferCount
+    ),
+    reserveAvailable: Math.max(0, reserveCapacity - row.reserveCount),
+    myStatus: row.myStatus,
+    offerExpiresAt:
+      row.myStatus === "offer" && row.offerExpiresAt
+        ? row.offerExpiresAt.toISOString()
+        : null,
+  };
+}
+
 export const matches = new Hono<SessionEnv>();
 
 matches.use(requireSession);
+
+matches.get("/", async (c) => {
+  const viewerId = c.get("userId");
+  const serverTime = new Date();
+  const { rows } = await authPool.query<MatchAvailabilityRow>(
+    `SELECT
+       m.id,
+       m.owner_id AS "ownerId",
+       m.venue,
+       m.starts_at AS "startsAt",
+       m.leave_deadline AS "leaveDeadline",
+       m.canceled_at AS "canceledAt",
+       COUNT(r.id) FILTER (WHERE r.status = 'main')::int AS "mainCount",
+       COUNT(r.id) FILTER (WHERE r.status = 'reserve')::int AS "reserveCount",
+       COUNT(r.id) FILTER (
+         WHERE r.status = 'offer' AND r.offer_expires_at > $1
+       )::int AS "activeOfferCount",
+       MAX(
+         CASE
+           WHEN r.user_id = $2 AND r.status = 'main' THEN 'main'
+           WHEN r.user_id = $2 AND r.status = 'reserve' THEN 'reserve'
+           WHEN r.user_id = $2 AND r.status = 'offer' AND r.offer_expires_at > $1
+             THEN 'offer'
+         END
+       ) AS "myStatus",
+       MAX(
+         CASE
+           WHEN r.user_id = $2 AND r.status = 'offer' AND r.offer_expires_at > $1
+             THEN r.offer_expires_at
+         END
+       ) AS "offerExpiresAt"
+     FROM "match" m
+     LEFT JOIN match_registration r ON r.match_id = m.id
+     WHERE m.canceled_at IS NULL AND m.starts_at > $1
+     GROUP BY m.id
+     ORDER BY m.starts_at ASC`,
+    [serverTime, viewerId]
+  );
+
+  return c.json({
+    matches: rows.map((row) => ({
+      ...toMatchResponse(row, viewerId),
+      ...toAvailabilityFields(row),
+    })),
+    serverTime: serverTime.toISOString(),
+  });
+});
 
 matches.post("/", async (c) => {
   const ownerId = c.get("userId");
@@ -133,6 +211,50 @@ matches.post("/", async (c) => {
 matches.get("/:id", async (c) => {
   const match = await loadMatch(c.req.param("id"));
   return c.json({ match: toMatchResponse(match, c.get("userId")) });
+});
+
+type AvailabilityCountsRow = {
+  mainCount: number;
+  reserveCount: number;
+  activeOfferCount: number;
+  myStatus: PlayerMatchStatus;
+  offerExpiresAt: Date | null;
+};
+
+matches.get("/:id/availability", async (c) => {
+  const match = await loadMatch(c.req.param("id"));
+  const viewerId = c.get("userId");
+  const serverTime = new Date();
+  const { rows } = await authPool.query<AvailabilityCountsRow>(
+    `SELECT
+       COUNT(id) FILTER (WHERE status = 'main')::int AS "mainCount",
+       COUNT(id) FILTER (WHERE status = 'reserve')::int AS "reserveCount",
+       COUNT(id) FILTER (
+         WHERE status = 'offer' AND offer_expires_at > $2
+       )::int AS "activeOfferCount",
+       MAX(
+         CASE
+           WHEN user_id = $3 AND status = 'main' THEN 'main'
+           WHEN user_id = $3 AND status = 'reserve' THEN 'reserve'
+           WHEN user_id = $3 AND status = 'offer' AND offer_expires_at > $2
+             THEN 'offer'
+         END
+       ) AS "myStatus",
+       MAX(
+         CASE
+           WHEN user_id = $3 AND status = 'offer' AND offer_expires_at > $2
+             THEN offer_expires_at
+         END
+       ) AS "offerExpiresAt"
+     FROM match_registration
+     WHERE match_id = $1`,
+    [match.id, serverTime, viewerId]
+  );
+
+  return c.json({
+    ...toAvailabilityFields(rows[0]),
+    serverTime: serverTime.toISOString(),
+  });
 });
 
 function checkEditable(match: StoredMatch, userId: string): void {

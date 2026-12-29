@@ -1,5 +1,5 @@
 import Module, { createRequire } from "node:module";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { vi } from "vitest";
 
 /*
@@ -37,6 +37,8 @@ export function reactNativeMock() {
   return import("react-native-web");
 }
 
+const focusListeners = new Set<() => void>();
+
 /** Observable navigation: assert on the spies, set `params` for a route. */
 export const navigation = {
   params: {} as Record<string, string>,
@@ -46,6 +48,11 @@ export const navigation = {
     navigate: vi.fn(),
     back: vi.fn(),
   },
+  refocus() {
+    for (const listener of focusListeners) {
+      listener();
+    }
+  },
 };
 
 export function expoRouterMock() {
@@ -53,8 +60,26 @@ export function expoRouterMock() {
     router: navigation.router,
     useRouter: () => navigation.router,
     useLocalSearchParams: () => navigation.params,
-    useFocusEffect: (effect: () => void | (() => void)) =>
-      useEffect(effect, [effect]),
+    useFocusEffect: (effect: () => void | (() => void)) => {
+      const cleanupRef = useRef<void | (() => void)>(undefined);
+      useEffect(() => {
+        const run = () => {
+          if (typeof cleanupRef.current === "function") {
+            cleanupRef.current();
+          }
+          cleanupRef.current = effect();
+        };
+        run();
+        focusListeners.add(run);
+        return () => {
+          focusListeners.delete(run);
+          if (typeof cleanupRef.current === "function") {
+            cleanupRef.current();
+            cleanupRef.current = undefined;
+          }
+        };
+      }, [effect]);
+    },
     Redirect: ({ href }: { href: string }) => {
       useEffect(() => navigation.router.replace(href), [href]);
       return null;

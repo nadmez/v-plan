@@ -51,7 +51,7 @@ afterEach(() => {
 
 afterAll(closeAccountPool);
 
-const showsWelcome = () => visibleText().includes("Giriş yapıldı");
+const showsWelcome = () => visibleText().includes("Yaklaşan maçlar");
 const showsNameStep = () => field("Görünen ad") !== undefined;
 
 async function createNamedAccount(displayName: string): Promise<Account> {
@@ -81,7 +81,7 @@ async function expectNameStep(): Promise<void> {
 }
 
 async function expectWelcome(): Promise<void> {
-  await waitFor(() => expect(visibleText()).toContain("Giriş yapıldı"));
+  await waitFor(() => expect(visibleText()).toContain("Yaklaşan maçlar"));
   expect(button("Çıkış")).toBeDefined();
   expect(showsNameStep()).toBe(false);
 }

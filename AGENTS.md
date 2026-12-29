@@ -13,7 +13,7 @@ This boot path applies to every stage and every new session. A stage may take mo
 3. Ask the user which stage we are in. Do not start implementation, specs, or TDD until the user answers.
 4. Continue according to the stage the user names. Do not recreate the MVP plan. If the files and the user disagree, follow the user and record the difference in `TESLIM_PLANI.md`.
 
-Do not re-ask an answered product, delivery, or environment question. Follow the current answer. Keep older answers as history. The stage question is required in every new session.
+Do not re-ask an answered product, delivery, or environment question. Follow the current answer. Keep older answers as history. The stage question is required in every new session. Always ask user questions in interactive questionnaire format (`ask_question`) with concrete possible answers as options (recommended option first).
 
 Record new answers, backlog/spec changes, technical choices, test evidence, and device results in the files named in `PROJE_HAFIZASI.md` → **Yeni oturum**.
 

@@ -10,4 +10,5 @@ Before asking the user a product, delivery, or environment question, read `SORU_
 - If the question is already answered, use the current answer. Do not ask again.
 - If a later answer replaced an earlier one, follow the current answer and keep the earlier answer as history.
 - If the question is still open, ask only when it blocks the current work.
+- Ask every unresolved question in interactive questionnaire format with concrete possible answers as options.
 - Every new session must still ask which stage we are in, even if the files already record a stage.

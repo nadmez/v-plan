@@ -74,7 +74,8 @@ Oturum, test çalıştırıcı ve yerel sunucu için [Aşama 2 çıkış kanıt�
 - **Öncelik:** P0
 - **Durum:** Hazır
 - **Bağımlılık:** VP-001, VP-003, VP-004 (yayımlanmış maç verisi). TDD için Aşama 2 kanıtı.
-- **Spec:** henüz yok; önerilen yollar `specs/phase-1/upcoming-match-list.md`, `specs/phase-1/match-detail.md`
+- **Spec:** [`specs/phase-1/upcoming-match-list.md`](specs/phase-1/upcoming-match-list.md), [`specs/phase-1/match-detail.md`](specs/phase-1/match-detail.md)
+- **Doğrulama:** Uygulandı; 29 Aralık 2026’da iki alt spec de bağımsız doğrulayıcıdan **PASS** aldı (`pnpm test` 22/22 dosya, 393/393; `pnpm test:native` 1/1; `pnpm exec tsc --noEmit` temiz; SHA-256 test bütünlüğü doğrulandı). Fiziksel cihaz kontrolü açık.
 - **Gözlenebilir davranış:** Liste yayımlanmış, henüz başlamamış ve iptal edilmemiş maçları en yakın başlangıç önce gösterir. Kartta tarih, saat, salon ve yer durumu görünür. Kart tam ekran detayı açar. İptal edilmiş maç listede yoktur; doğrudan açılırsa iptal durumu gösterilir. Yükleme, boş liste ve bağlantı hatası ayrı durumlardır. Arayüz kararları: `PROJE_HAFIZASI.md`.
 - **Aşama 4 tasarım notu:** GoodRec referansıyla kartları tarihe göre grupla; salonu, saati ve yazılı yer durumunu kolay taranır yap. Detayda tarih, saat, salon ve son ayrılma saatini ayrı bilgi bloklarında göster. [Tasarım yönü](PROJE_HAFIZASI.md#goodrec-ve-spond).
 
@@ -101,7 +102,7 @@ Oturum, test çalıştırıcı ve yerel sunucu için [Aşama 2 çıkış kanıt�
 - **Durum:** Hazır
 - **Bağımlılık:** VP-004. İptal sonrası katılım reddi VP-005 ve VP-009 ile doğrulanır. TDD için Aşama 2 kanıtı.
 - **Spec:** [`specs/phase-1/cancel-match.md`](specs/phase-1/cancel-match.md)
-- **Doğrulama:** Uygulandı; orkestratörün çalıştırdığı tam test paketi geçti. Bağımsız doğrulayıcı raporu ve fiziksel cihaz kontrolü açık.
+- **Doğrulama:** Uygulandı; 29 Aralık 2026’da bağımsız doğrulayıcı geçti (`pnpm test` 18 dosya / 333/333, `tests/cancel-match-api.test.ts` 15/15, `tests/cancel-match-screen.test.ts` 15/15, `pnpm test:native` 1/1, `pnpm exec tsc --noEmit` temiz, test bütünlüğü doğrulandı). Fiziksel cihaz kontrolü açık.
 - **Gözlenebilir davranış:** Yalnızca sahibi iptal edebilir. İptal ayrı onay ister; onayı kapatmak bir şey yapmaz; iptal geri alınamaz. Maç başladıktan sonra sahibi iptal edemez. İptal edilmiş maçta yeni katılım ve teklif kabulü reddedilir. İlk pilotta duyuru, varsa mevcut grup kanalından organizatörün işidir.
 
 ### VP-008 — Sahibinin katılımcı listesi

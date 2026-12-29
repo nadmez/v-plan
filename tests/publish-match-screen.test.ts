@@ -195,7 +195,7 @@ describe("welcome state", () => {
     await fill("E-posta", account.email);
     await fill("Parola", account.password);
     await press("Giriş");
-    await waitForText("Giriş yapıldı");
+    await waitForText("Yaklaşan maçlar");
 
     expect(button("Maç yayımla"), "Maç yayımla eylemi yok").toBeDefined();
     expectTouchTarget("Maç yayımla");

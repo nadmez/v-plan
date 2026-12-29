@@ -1,6 +1,6 @@
 # v-plan — Soru-cevap hafızası
 
-Son güncelleme: 28 Aralık 2026 (Aşama 2 oturumu)
+Son güncelleme: 29 Aralık 2026 (Aşama 4 öncesi turu)
 Amaç: Ajanların daha önce sorulmuş ürün, teslim ve ortam sorularını yeniden sormaması.  
 Güncel ürün özeti: [`PROJE_HAFIZASI.md`](PROJE_HAFIZASI.md). Bu dosya soru, yanıt, tarih ve değişen yanıtların kaydıdır.
 
@@ -487,6 +487,82 @@ Kullanıcı bu oturumda aşamayı **Aşama 2** olarak doğruladı. Aşağıdaki 
 - **Aşama:** Aşama 2 / VP-001, VP-003 Çıkış.
 - **Kayıt:** Kullanıcı 28 Aralık 2026’da fiziksel Android cihazda giriş sayfasının, açılış ekranının ve çıkış işleminin doğru çalıştığını doğruladı.
 - **Durum:** Bildirilen akış geçti. Ağ kapalıyken çıkış, hatalı parola metni ve erişilebilirlik için ayrı cihaz sonucu bildirilmedi; bu kayıt Aşama 5 pilot kontrolü değildir.
+
+---
+
+## Aşama 4 öncesi turu — 29 Aralık 2026
+
+Kullanıcı aşamayı **Aşama 4** olarak belirtti ve aşağıdaki soruları anket biçiminde yanıtladı.
+
+### Q-064 — Aşama 3 açık doğrulaması (VP-007) ve VP-003 sırası
+
+- **Aşama:** Aşama 3 / Aşama 4 geçişi
+- **Soru:** Aşama 3 açık doğrulaması (VP-007) ve VP-003 oturum kalıcılığı sırası nasıl olsun?
+- **Geçerli yanıt:** Önce VP-007 bağımsız doğrulaması kapatılır, sonra VP-005 ile Aşama 4’e geçilir; VP-003 oturum kalıcılığı ayrı sıraya bırakılır.
+- **Durum:** Geçerli
+
+### Q-065 — Yaklaşan maçlar ana ekranı eylemleri ve yenileme
+
+- **Aşama:** Aşama 4 / VP-005
+- **Soru:** Yaklaşan maçlar ana ekranında `Maç yayımla` ve `Çıkış` nasıl yerleşsin, liste nasıl yenilensin?
+- **Geçerli yanıt:** Üst çubukta `Çıkış`, altta/sağ altta `Maç yayımla`; aşağı çekerek yenileme (pull-to-refresh) + detay/yayımlama ekranından dönünce otomatik yenileme.
+- **Durum:** Geçerli
+
+### Q-066 — Asil dolu, yedek açıkken kart metni
+
+- **Aşama:** Aşama 4 / VP-005, VP-010
+- **Soru:** Asil yerler dolup yedek yerleri açıkken (kayıtsız oyuncu için) maç kartında hangi yer durumu metni görünsün?
+- **Geçerli yanıt:** `Asil dolu · N yedek yer açık` (örn. `Asil dolu · 2 yedek yer açık`).
+- **Durum:** Geçerli
+
+### Q-067 — Açık asil yer teklifi süre gösterimi
+
+- **Aşama:** Aşama 4 / VP-011
+- **Soru:** Açık asil yer teklifi (`Asil yer teklifi`) olan oyuncuya teklif süresi nasıl gösterilsin?
+- **Geçerli yanıt:** Canlı kalan dakika sayacı (örn. `Kalan süre: 12 dk`).
+- **Durum:** Geçerli
+
+### Q-068 — Aktif teklif süresince yedek kontenjanı
+
+- **Aşama:** Aşama 4 / VP-010, VP-011
+- **Soru:** Bir yedek oyuncu asil yer teklifi aldığında (`offer`), boşalan yedek slotu hemen yeni bir oyuncunun `Yedek yazıl` yapmasına açılsın mı?
+- **Geçerli yanıt:** Evet; 2 kişilik yedek limiti yalnızca bekleyen `reserve` kayıtlarını sayar (`offer` durumundaki oyuncu asil yeri tuttuğu için boşalan yedek slotu hemen yeni yedek kaydına açılır).
+- **Durum:** Geçerli
+
+### Q-069 — Son ayrılma saati geçince kayıtlı oyuncuda `Ayrıl` düğmesi
+
+- **Aşama:** Aşama 4 / VP-009, VP-010
+- **Soru:** Son ayrılma saati geçtikten sonra (maç başlamadan) zaten kayıtlı oyuncuda `Ayrıl` düğmesi nasıl görünsün?
+- **Geçerli yanıt:** `Ayrıl` düğmesi pasif (`disabled`) gösterilir ve `Son ayrılma saati geçti` metni yazılır.
+- **Durum:** Geçerli
+
+### Q-070 — Son ayrılma saati geçtikten sonra yeni katılımda ek uyarı
+
+- **Aşama:** Aşama 4 / VP-009, VP-010
+- **Soru:** Son ayrılma saati geçtikten sonra kayıtsız bir oyuncu boş yere katılırken ek uyarı gösterilsin mi?
+- **Geçerli yanıt:** Hayır; detaydaki `Son ayrılma` bilgi bloğu yeterli, ek uyarı gösterilmez.
+- **Durum:** Geçerli
+
+### Q-071 — Teklif kabulünde kesinleşme saati (`confirmedAt`)
+
+- **Aşama:** Aşama 4 / VP-008, VP-011
+- **Soru:** Yedek oyuncu teklifi kabul edip asile geçince maç sahibinin `Asil` listesinde görünen kesinleşme saati (`confirmedAt`) ne olsun?
+- **Geçerli yanıt:** Teklifi kabul ettiği an (asil yerin kesinleşme saati) yazılır.
+- **Durum:** Geçerli
+
+### Q-072 — Görünen adı olmayan hesabın doğrudan API ile katılımı
+
+- **Aşama:** Aşama 4 / VP-008, VP-009
+- **Soru:** Görünen adı henüz kaydedilmemiş bir hesap doğrudan API ile katılmaya veya yedek yazılmaya çalışırsa sunucu ne yapsın?
+- **Geçerli yanıt:** Sunucu reddeder (`409` ve `display_name_required`); sahip listesinde boş ad oluşmaz.
+- **Durum:** Geçerli
+
+### Q-073 — Soru sorma biçimi
+
+- **Aşama:** Tüm aşamalar / çalışma kuralı
+- **Soru:** Ajan kullanıcıya soruları hangi biçimde sormalı?
+- **Geçerli yanıt:** Kullanıcıya sorulan tüm sorular anket (`ask_question`) biçiminde, olası yanıtlar seçenek olarak sunularak sorulur (önerilen seçenek ilk sırada).
+- **Durum:** Geçerli
 
 ---
 

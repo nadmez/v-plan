@@ -1,5 +1,5 @@
 import { Redirect, router, useLocalSearchParams } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import {
   ActivityIndicator,
@@ -9,6 +9,7 @@ import {
   Portal,
   Text,
   useTheme,
+  type MD3Theme,
 } from "react-native-paper";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -19,16 +20,23 @@ import { formatDate, formatTime } from "../lib/local-time";
 import {
   CAPACITY_TEXT,
   cancelMatch,
+  describeMatchStatus,
   loadMatch,
+  loadMatchAvailability,
   loadParticipants,
+  nextOfferTickMs,
   subscribeToMatchUpdates,
   type LoadMatchResult,
   type LoadParticipantsResult,
   type Match,
+  type MatchAvailability,
+  type MatchStatusDisplay,
   type Participant,
   type Participants,
 } from "../lib/matches";
 import { useSignedIn } from "../lib/use-signed-in";
+
+const timerMarginMs = 20;
 
 export default function MatchDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -156,16 +164,8 @@ function MatchInfo({ match }: { match: Match }) {
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={[styles.content, { paddingBottom: 16 + bottom }]}
     >
+      <MatchStatusBlock match={match} />
       <View style={[styles.panel, { backgroundColor: theme.colors.surface }]}>
-        {match.canceledAt !== null ? (
-          <Text
-            variant="titleLarge"
-            accessibilityLiveRegion="polite"
-            style={{ color: theme.colors.error }}
-          >
-            Maç iptal edildi
-          </Text>
-        ) : null}
         <InfoBlock label="Tarih" value={formatDate(startsAt)} />
         <InfoBlock label="Saat" value={formatTime(startsAt)} />
         <InfoBlock label="Salon" value={venue} />
@@ -254,6 +254,263 @@ function MatchInfo({ match }: { match: Match }) {
         </Modal>
       </Portal>
     </ScrollView>
+  );
+}
+
+type AvailabilityState =
+  | { status: "loading" }
+  | {
+      status: "loaded";
+      availability: MatchAvailability;
+      serverTimeMs: number;
+      receivedAtMs: number;
+    }
+  | { status: "failed"; message: string };
+
+function statusColors(
+  tone: MatchStatusDisplay["tone"],
+  colors: MD3Theme["colors"]
+): { bg: string; border: string; text: string } {
+  switch (tone) {
+    case "offer":
+      return {
+        bg: colors.primaryContainer,
+        border: colors.primary,
+        text: colors.onPrimaryContainer,
+      };
+    case "main":
+      return {
+        bg: colors.primaryContainer,
+        border: colors.primaryContainer,
+        text: colors.onPrimaryContainer,
+      };
+    case "reserve":
+      return {
+        bg: colors.surfaceVariant,
+        border: colors.outline,
+        text: colors.onSurface,
+      };
+    case "open":
+      return {
+        bg: colors.surface,
+        border: colors.surfaceVariant,
+        text: colors.primary,
+      };
+    case "reserveOpen":
+    case "full":
+      return {
+        bg: colors.surface,
+        border: colors.surfaceVariant,
+        text: colors.onSurfaceVariant,
+      };
+  }
+}
+
+function MatchStatusBlock({ match }: { match: Match }) {
+  const theme = useTheme();
+  const locallyStarted = match.startsAt.getTime() <= Date.now();
+  const shouldFetch = match.canceledAt === null && !locallyStarted;
+  const [state, setState] = useState<AvailabilityState>({ status: "loading" });
+  const [, setTick] = useState(0);
+  const mountedRef = useRef(true);
+  const requestSeqRef = useRef(0);
+  const expiredReloadKeyRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const fetchAvailability = useCallback(
+    async (showLoading: boolean) => {
+      const seq = requestSeqRef.current + 1;
+      requestSeqRef.current = seq;
+      if (showLoading) {
+        setState({ status: "loading" });
+      }
+      const result = await loadMatchAvailability(match.id);
+      if (!mountedRef.current || seq !== requestSeqRef.current) {
+        return;
+      }
+      if (result.status === "unauthorized") {
+        return;
+      }
+      if (result.status === "failed") {
+        setState({ status: "failed", message: result.message });
+        return;
+      }
+      expiredReloadKeyRef.current = null;
+      setState({
+        status: "loaded",
+        availability: result.availability,
+        serverTimeMs: result.serverTime.getTime(),
+        receivedAtMs: Date.now(),
+      });
+    },
+    [match.id]
+  );
+
+  useEffect(() => {
+    if (!shouldFetch) {
+      return;
+    }
+    void fetchAvailability(true);
+  }, [fetchAvailability, shouldFetch]);
+
+  const serverNowMs =
+    state.status === "loaded"
+      ? state.serverTimeMs + (Date.now() - state.receivedAtMs)
+      : Date.now();
+  const started =
+    locallyStarted ||
+    (state.status === "loaded" && match.startsAt.getTime() <= serverNowMs);
+
+  useEffect(() => {
+    if (!shouldFetch || started || state.status !== "loaded") {
+      return;
+    }
+    const nowMs = state.serverTimeMs + (Date.now() - state.receivedAtMs);
+    const waitMs = nextOfferTickMs([state.availability], nowMs);
+    if (waitMs === null) {
+      return;
+    }
+    if (waitMs <= 0) {
+      const key = `${state.serverTimeMs}-${state.receivedAtMs}`;
+      if (expiredReloadKeyRef.current !== key) {
+        expiredReloadKeyRef.current = key;
+        void fetchAvailability(false);
+      }
+      return;
+    }
+    const timer = setTimeout(() => {
+      setTick((value) => value + 1);
+    }, waitMs + timerMarginMs);
+    return () => clearTimeout(timer);
+  }, [fetchAvailability, serverNowMs, shouldFetch, started, state]);
+
+  if (match.canceledAt !== null) {
+    return (
+      <View
+        style={[
+          styles.statusPanel,
+          {
+            backgroundColor: theme.colors.errorContainer,
+            borderColor: theme.colors.error,
+          },
+        ]}
+      >
+        <Text
+          variant="titleLarge"
+          accessibilityLiveRegion="polite"
+          style={{ color: theme.colors.onErrorContainer }}
+        >
+          Maç iptal edildi
+        </Text>
+      </View>
+    );
+  }
+
+  if (started) {
+    return (
+      <View
+        style={[
+          styles.statusPanel,
+          {
+            backgroundColor: theme.colors.surfaceVariant,
+            borderColor: theme.colors.outline,
+          },
+        ]}
+      >
+        <Text
+          variant="titleMedium"
+          accessibilityLiveRegion="polite"
+          style={[styles.statusLabel, { color: theme.colors.onSurfaceVariant }]}
+        >
+          Maç başladı
+        </Text>
+      </View>
+    );
+  }
+
+  if (state.status === "loading") {
+    return (
+      <View
+        style={[
+          styles.statusPanel,
+          styles.statusLoading,
+          {
+            backgroundColor: theme.colors.surface,
+            borderColor: theme.colors.surfaceVariant,
+          },
+        ]}
+      >
+        <ActivityIndicator accessibilityLabel="Yer durumu yükleniyor" />
+      </View>
+    );
+  }
+
+  if (state.status === "failed") {
+    return (
+      <View
+        style={[
+          styles.statusPanel,
+          {
+            backgroundColor: theme.colors.errorContainer,
+            borderColor: theme.colors.error,
+          },
+        ]}
+      >
+        <Text
+          variant="bodyLarge"
+          selectable
+          accessibilityLiveRegion="polite"
+          style={{ color: theme.colors.onErrorContainer }}
+        >
+          {state.message}
+        </Text>
+        <Button
+          mode="contained"
+          onPress={() => void fetchAvailability(true)}
+          style={styles.retryButton}
+          contentStyle={styles.touchTarget}
+        >
+          Yeniden dene
+        </Button>
+      </View>
+    );
+  }
+
+  const display = describeMatchStatus(state.availability, serverNowMs);
+  const colors = statusColors(display.tone, theme.colors);
+
+  return (
+    <View
+      accessible
+      style={[
+        styles.statusPanel,
+        {
+          backgroundColor: colors.bg,
+          borderColor: colors.border,
+        },
+      ]}
+    >
+      <Text
+        variant="titleMedium"
+        style={[styles.statusLabel, { color: colors.text }]}
+      >
+        {display.label}
+      </Text>
+      {display.detail !== null ? (
+        <Text
+          variant="bodyMedium"
+          style={[styles.countdown, { color: colors.text }]}
+        >
+          {display.detail}
+        </Text>
+      ) : null}
+    </View>
   );
 }
 
@@ -416,6 +673,34 @@ const styles = StyleSheet.create({
     padding: 20,
     borderRadius: 12,
     gap: 20,
+  },
+  statusPanel: {
+    padding: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderCurve: "continuous",
+    gap: 8,
+  },
+  statusLoading: {
+    alignItems: "flex-start",
+    justifyContent: "center",
+    minHeight: 56,
+  },
+  statusLabel: {
+    fontWeight: "700",
+  },
+  countdown: {
+    fontVariant: ["tabular-nums"],
+  },
+  retryButton: {
+    alignSelf: "flex-start",
+    minHeight: 48,
+    minWidth: 48,
+  },
+  touchTarget: {
+    minHeight: 48,
+    minWidth: 48,
+    justifyContent: "center",
   },
   group: {
     gap: 8,

@@ -325,7 +325,7 @@ function expectTurkishSignInCopy() {
 function expectSignedOutSignInScreen() {
   expectSignInForm();
   expectTurkishSignInCopy();
-  expect(visibleText()).not.toMatch(/Giriş yapıldı/);
+  expect(visibleText()).not.toMatch(/Yaklaşan maçlar/);
   expect(
     signOutControl(),
     "çıkış yapmış ekranda Çıkış olmamalı"
@@ -334,7 +334,7 @@ function expectSignedOutSignInScreen() {
 }
 
 function expectSignedInWelcome() {
-  expect(visibleText()).toMatch(/Giriş yapıldı/);
+  expect(visibleText()).toMatch(/Yaklaşan maçlar/);
   expect(passwordField()).toBeUndefined();
   expect(emailField()).toBeUndefined();
 }
@@ -342,7 +342,7 @@ function expectSignedInWelcome() {
 function expectTurkishWelcomeCopy() {
   const text = visibleText();
   expect(text.length).toBeGreaterThan(0);
-  expect(text).toMatch(/Giriş yapıldı/);
+  expect(text).toMatch(/Yaklaşan maçlar/);
   expect(text).not.toMatch(/Hello World/i);
   expect(text).not.toMatch(/\bSign out\b/i);
   expect(text).not.toMatch(/\bLog out\b/i);
@@ -550,11 +550,11 @@ describe("successful sign-out from the welcome screen", () => {
     });
   });
 
-  it("does not keep showing Giriş yapıldı after a successful sign-out", async () => {
+  it("does not keep showing Yaklaşan maçlar after a successful sign-out", async () => {
     await signInWithTrialAccount();
     await pressSignOut();
     await waitFor(() => {
-      expect(visibleText()).not.toMatch(/Giriş yapıldı/);
+      expect(visibleText()).not.toMatch(/Yaklaşan maçlar/);
     });
   });
 
@@ -564,7 +564,7 @@ describe("successful sign-out from the welcome screen", () => {
     await waitFor(() => {
       expect(emailField()).toBeTruthy();
       expect(passwordField()).toBeTruthy();
-      expect(visibleText()).not.toMatch(/Giriş yapıldı/);
+      expect(visibleText()).not.toMatch(/Yaklaşan maçlar/);
     });
   });
 
@@ -610,12 +610,12 @@ describe("sign-out connection failure", () => {
     });
   });
 
-  it("does not keep showing Giriş yapıldı when the sign-out connection cannot be made", async () => {
+  it("does not keep showing Yaklaşan maçlar when the sign-out connection cannot be made", async () => {
     await signInWithTrialAccount();
     stubFailedSignOutRequests("connection");
     await pressSignOut();
     await waitFor(() => {
-      expect(visibleText()).not.toMatch(/Giriş yapıldı/);
+      expect(visibleText()).not.toMatch(/Yaklaşan maçlar/);
     });
   });
 
@@ -645,12 +645,12 @@ describe("sign-out server failure", () => {
     });
   });
 
-  it("does not keep showing Giriş yapıldı when the server rejects the sign-out request", async () => {
+  it("does not keep showing Yaklaşan maçlar when the server rejects the sign-out request", async () => {
     await signInWithTrialAccount();
     stubFailedSignOutRequests("server", 401);
     await pressSignOut();
     await waitFor(() => {
-      expect(visibleText()).not.toMatch(/Giriş yapıldı/);
+      expect(visibleText()).not.toMatch(/Yaklaşan maçlar/);
     });
   });
 
@@ -670,12 +670,12 @@ describe("sign-out server failure", () => {
     });
   });
 
-  it("does not keep showing Giriş yapıldı when the sign-out request fails", async () => {
+  it("does not keep showing Yaklaşan maçlar when the sign-out request fails", async () => {
     await signInWithTrialAccount();
     stubFailedSignOutRequests("server", 500);
     await pressSignOut();
     await waitFor(() => {
-      expect(visibleText()).not.toMatch(/Giriş yapıldı/);
+      expect(visibleText()).not.toMatch(/Yaklaşan maçlar/);
     });
   });
 

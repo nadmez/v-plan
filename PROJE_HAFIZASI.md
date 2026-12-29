@@ -1,8 +1,8 @@
 # v-plan — Proje hafızası
 
-Son güncelleme: 28 Aralık 2026
+Son güncelleme: 29 Aralık 2026
 
-Durum: Aşama 2 tamamlandı · Aşama 3 özellikleri uygulandı, VP-007 bağımsız doğrulaması açık · Vitest 333/333, mobil test 1/1 geçti · Aşama 3 cihaz kontrolü yapılmadı · Sırada Aşama 4 · Gerçek pilot topluluğu henüz yok
+Durum: Aşama 2 tamamlandı · Aşama 3 doğrulandı (VP-007 bağımsız doğrulaması geçti) · Aşama 4’te VP-005 uygulandı ve bağımsız doğrulandı · Vitest 393/393, mobil test 1/1, `tsc --noEmit` geçti · Aşama 3 ve VP-005 cihaz kontrolü yapılmadı · Sırada VP-009 (asil katılım ve ayrılma) · Gerçek pilot topluluğu henüz yok
 Soru-cevap kaydı: [`SORU_CEVAP_HAFIZASI.md`](SORU_CEVAP_HAFIZASI.md) — daha önce yanıtlanan ürün, teslim ve ortam soruları. Değişen yanıtlar orada geçmiş olarak durur. Ajan aynı soruyu yeniden sormadan önce bu dosyaya bakar.
 
 ## Yeni oturum
@@ -12,7 +12,7 @@ Bu kural her aşama ve her yeni oturum içindir. Bir aşama birden fazla oturum 
 1. Sırayla oku: bu dosya, [`SORU_CEVAP_HAFIZASI.md`](SORU_CEVAP_HAFIZASI.md), [`BACKLOG.md`](BACKLOG.md), [`TESLIM_PLANI.md`](TESLIM_PLANI.md), ilgili `specs/` dosyası, sonra işe uygun rol becerisi.
 2. Dosyalardaki kayıtlı durumu özetle. Sonra kullanıcıya **hangi aşamada olduğumuzu** sor. Kullanıcı aşamayı söylemeden uygulama, spec veya TDD başlatma.
 3. Kullanıcının söylediği aşamaya göre devam et. Planı yeniden üretme. Kayıtlı durum ile kullanıcının söylediği aşama farklıysa kullanıcı yanıtını esas al ve farkı `TESLIM_PLANI.md` içine yaz.
-4. Daha önce yanıtlanmış ürün, teslim veya ortam sorusunu yeniden sorma. Geçerli yanıt `SORU_CEVAP_HAFIZASI.md` içindedir. Değişen yanıtta yenisini uygula, eskisini geçmişte bırak. Aşama sorusu bu yasağın dışındadır; her yeni oturumda sorulur.
+4. Daha önce yanıtlanmış ürün, teslim veya ortam sorusunu yeniden sorma. Geçerli yanıt `SORU_CEVAP_HAFIZASI.md` içindedir. Değişen yanıtta yenisini uygula, eskisini geçmişte bırak. Aşama sorusu bu yasağın dışındadır; her yeni oturumda sorulur. Kullanıcıya sorulan tüm sorular anket (`ask_question`) biçiminde, olası yanıtlar seçenek olarak sunularak sorulur (Q-073).
 5. Ürün kuralı değişecekse Product Manager ve kullanıcıya götür. Açık soru yalnızca ona bağlı işi bekletsin.
 6. O aşamada kaydet:
    - Yeni veya değişen yanıt → `SORU_CEVAP_HAFIZASI.md` ve bu dosya
@@ -100,6 +100,7 @@ Aşama 2’nin giriş/çıkış cihaz kontrolleri bu araştırmadan bağımsızd
 - **28 Aralık 2026 — Aşama 2 kapanışı:** Kullanıcı fiziksel Android’de açılış, giriş ve çıkışı doğruladı (Q-063). `pnpm test` Vitest olarak kaldı; kendi yerel API’sini `vplan_test` üzerinde açıp kapatıyor. Gerçek React Native ekranını yükleyen temsili test için ayrı `pnpm test:native` (`jest-expo`) eklendi. PostgreSQL kapatma ve API sağlık uç noktası düzeltildi; migrasyon CLI sürümü `auth@1.7.32` olarak sabitlendi. Sonuçlar [`TESLIM_PLANI.md`](TESLIM_PLANI.md#aşama-2--çalışan-yerel-temel) içinde.
 
 - **28 Aralık 2026 — Aşama 3:** Kullanıcı Aşama 3’e `/tdd-pipeline` ile alt ajanlar kullanarak geçilmesini istedi. Görünen ad, maç yayımlama, sahip katılımcı listesi, güncelleme ve onaylı iptal uygulandı. Maç verisi `match`, katılımcı kayıtları `match_registration` tablosundadır; uygulama tabloları yeniden çalıştırılabilir `server/db/schema.sql` ile oluşturulur. Kanıtlar [`TESLIM_PLANI.md`](TESLIM_PLANI.md#aşama-3--organizatörün-maçı-yönetmesi) içinde.
+- **29 Aralık 2026 — Aşama 4 öncesi kararları (Q-064–Q-073):** Kullanıcı Aşama 4’te olduğumuzu teyit etti. Önce VP-007 bağımsız doğrulaması kapatılacak, sonra VP-005 ile Aşama 4’e geçilecek (VP-003 oturum kalıcılığı ayrı sıraya bırakıldı). Ana ekranda üst çubukta `Çıkış`, altta/sağ altta `Maç yayımla`, aşağı çekerek + ekrana dönünce otomatik yenileme (Q-065). Asil dolup yedek açıkken kartta `Asil dolu · N yedek yer açık` (Q-066). Açık teklifte canlı kalan dakika sayacı `Kalan süre: N dk` (Q-067). 2 kişilik yedek limiti yalnızca `reserve` kayıtlarını sayar (`offer` asil yeri tuttuğu için yedek slotu hemen açılır, Q-068). Son ayrılma saati geçince kayıtlı oyuncuda `Ayrıl` pasif ve `Son ayrılma saati geçti` metni gösterilir (Q-069); yeni katılımda ek uyarı eklenmez (Q-070). Teklif kabulünde `confirmedAt` kabul anıdır (Q-071). Görünen adı olmayan hesabın doğrudan API katılımı `409 display_name_required` ile reddedilir (Q-072). Kullanıcıya tüm sorular anket (`ask_question`) biçiminde seçenekli sorulur (Q-073).
 
 ## Açık sorular
 
@@ -160,7 +161,7 @@ Planın sahibi **Project Manager**. Sıra bağımlılıkları gösterir; kapasit
 3. Kod yazarı her seferinde proje içindeki [`karpathy-guidelines`](.agents/skills/karpathy-guidelines/SKILL.md) ile sade ve kapsamı sınırlı çözüm üretir. [`clean-code`](.agents/skills/clean-code/SKILL.md) okunabilirlik için kullanılır. React Native istemci işinde [`vercel-react-native-skills`](.agents/skills/vercel-react-native-skills/SKILL.md), Expo ekranı/yerleşim/navigasyon veya yerel kontrol işinde ayrıca [`expo-native-ui`](.agents/skills/expo-native-ui/SKILL.md) uygulanır. Her UI veya UX işinde ayrıca [`ui-ux-pro-max`](.agents/skills/ui-ux-pro-max/SKILL.md) ve [`frontend-design`](.agents/skills/frontend-design/SKILL.md) okunur; `ui-ux-pro-max` araması `python3 .agents/skills/ui-ux-pro-max/scripts/search.py` ile yapılır. Sadece sunucu ya da saf iş mantığı için bu görsel rehberler yüklenmez. Kütüphane ve SDK kararlarını proje içindeki [`find-docs`](.agents/skills/find-docs/SKILL.md) ile güncel belgelerden doğrula; rehberler onaylı Paper ve `FlatList` tercihlerinin yerine geçmez.
 4. Her devirde spec ve test yollarını, kırmızı/yeşil komutu ve sonucunu, değişen dosyaları, açık engelleri ve yapılmamış cihaz kontrollerini kaydet. Test dosyalarını gevşetme; otomatik uçtan uca test ekleme veya çalıştırma. Fiziksel cihaz kontrolü manueldir. Commit/push veya harcama yapma; kullanıcı aksini açıkça istemedikçe uygulama işlerini yerel tut.
 
-Aşama 1 ve 2 çıkış kanıtları [`TESLIM_PLANI.md`](TESLIM_PLANI.md) içindedir. Sıradaki teslim işi, VP-007’nin bağımsız doğrulamasından sonra Aşama 4’te VP-005 maç listesi ve detayıdır. Deneme hesapları kullanmak gerçek pilotun yapıldığı anlamına gelmez.
+Aşama 1, 2, 3 ve VP-005 test kanıtları [`TESLIM_PLANI.md`](TESLIM_PLANI.md) içindedir. VP-007 ve VP-005 bağımsız doğrulamaları 29 Aralık 2026’da geçti; sıradaki teslim işi Aşama 4’te VP-009 asil yere katılma/ayrılma ve son yer yarışıdır (VP-003 oturum kalıcılığı ayrı sıraya bırakıldı). Deneme hesapları kullanmak gerçek pilotun yapıldığı anlamına gelmez.
 
 ## İnternette doğrulanan React Native / Expo ajan becerileri
 
