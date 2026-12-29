@@ -564,6 +564,13 @@ Kullanıcı aşamayı **Aşama 4** olarak belirtti ve aşağıdaki soruları ank
 - **Geçerli yanıt:** Kullanıcıya sorulan tüm sorular anket (`ask_question`) biçiminde, olası yanıtlar seçenek olarak sunularak sorulur (önerilen seçenek ilk sırada).
 - **Durum:** Geçerli
 
+### Q-074 — `master-js` saf JavaScript dönüşümü
+
+- **Aşama:** Aşama 4 (kapsam dışı teknik geçiş)
+- **Soru:** `master` dalından açılan `master-js` dalında TypeScript → JavaScript dönüşümü nasıl yapılsın?
+- **Geçerli yanıt:** JSX içeren dosyalar `.jsx`, diğerleri `.js` olsun; tüm TypeScript tipleri/arayüzleri temizlenerek saf JavaScript’e dönüştürülsün (JSDoc yok). `typescript`, `tsx`, `@types/*`, `tsconfig.json` ve `typedRoutes` kaldırılsın, `jsconfig.json` eklensin, sunucu ve veritabanı betikleri doğrudan `node` ile çalıştırılsın. `.tdd-rerun-backup/` bu dalda silinsin ve proje/teslim belgeleri JavaScript kurulumuna göre güncellensin.
+- **Durum:** Geçerli (`master-js` dalı için)
+
 ---
 
 ## Hâlâ açık sorular

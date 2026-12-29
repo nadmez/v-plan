@@ -19,7 +19,7 @@ Record new answers, backlog/spec changes, technical choices, test evidence, and 
 
 ## Automated testing
 
-Before running `pnpm test` or any Vitest file, make sure `pnpm db:start` is running from the project root and has printed `PostgreSQL ready`. Reuse it if it is already running. `pnpm test` starts and stops its own test API against the `vplan_test` database, so `pnpm server` is not needed for it. `pnpm test:native` and `pnpm exec tsc --noEmit` need neither process.
+Before running `pnpm test` or any Vitest file, make sure `pnpm db:start` is running from the project root and has printed `PostgreSQL ready`. Reuse it if it is already running. `pnpm test` starts and stops its own test API against the `vplan_test` database, so `pnpm server` is not needed for it. `pnpm test:native` needs neither process.
 
 If tests cannot reach the local database or API from a sandbox, rerun them with the access they need. When handing tests to a subagent, include these prerequisites in its instructions.
 

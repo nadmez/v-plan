@@ -46,9 +46,9 @@ export default async function setup(project) {
   process.env.BETTER_AUTH_SECRET = "vplan-vitest-only-not-a-deployment-secret";
 
   try {
-    ({ app } = await import("../server/app"));
-    ({ authPool } = await import("../lib/auth"));
-    const { migrateAppTables } = await import("../server/db/migrate");
+    ({ app } = await import("../server/app.js"));
+    ({ authPool } = await import("../lib/auth.js"));
+    const { migrateAppTables } = await import("../server/db/migrate.js");
     await migrateAppTables(authPool);
     await nameTrialAccounts(authPool);
     project.provide("apiUrl", apiUrl);

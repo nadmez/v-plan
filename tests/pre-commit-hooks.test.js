@@ -17,9 +17,7 @@ describe("pre-commit hooks", () => {
 
   it("formats staged source and markdown files with Prettier", () => {
     const config = JSON.parse(read(".lintstagedrc"));
-    expect(config["*.{js,jsx,mjs,css,md,ts,tsx,json}"]).toEqual([
-      "prettier --write",
-    ]);
+    expect(config["*.{js,jsx,mjs,css,md,json}"]).toEqual(["prettier --write"]);
   });
 
   it("installs Husky through the package prepare script", () => {
