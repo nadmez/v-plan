@@ -16,3 +16,18 @@ This boot path applies to every stage and every new session. A stage may take mo
 Do not re-ask an answered product, delivery, or environment question. Follow the current answer. Keep older answers as history. The stage question is required in every new session.
 
 Record new answers, backlog/spec changes, technical choices, test evidence, and device results in the files named in `PROJE_HAFIZASI.md` → **Yeni oturum**.
+
+## Automated testing
+
+Before running `pnpm test` or any Vitest file, make sure `pnpm db:start` is running from the project root and has printed `PostgreSQL ready`. Reuse it if it is already running. `pnpm test` starts and stops its own test API against the `vplan_test` database, so `pnpm server` is not needed for it. `pnpm test:native` and `pnpm exec tsc --noEmit` need neither process.
+
+If tests cannot reach the local database or API from a sandbox, rerun them with the access they need. When handing tests to a subagent, include these prerequisites in its instructions.
+
+## Manual testing
+
+Before any manual test of the app, including a physical phone in Expo Go, make sure both of these background processes are running from the project root:
+
+1. `pnpm db:start` starts the local PostgreSQL database on port 54329. Wait until it prints `PostgreSQL ready`.
+2. `pnpm server` starts the local API on port 3000. Wait until it prints `v-plan server listening on 0.0.0.0:3000`.
+
+Reuse either process if it is already running. Keep both running for the whole manual test. Then Expo can be started with `pnpm start`; starting Expo alone leaves the app without a backend, so login fails. For a phone, `EXPO_PUBLIC_API_URL` in `.env` must also point to the computer's current LAN address on port 3000.

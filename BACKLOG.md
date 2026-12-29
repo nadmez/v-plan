@@ -36,7 +36,8 @@ Oturum, test çalıştırıcı ve yerel sunucu için [Aşama 2 çıkış kanıt�
 - **Öncelik:** P0
 - **Durum:** Hazır
 - **Bağımlılık:** VP-001. TDD için Aşama 2 oturum kanıtı.
-- **Spec:** henüz yok; önerilen yol `specs/phase-1/display-name.md`
+- **Spec:** [`specs/phase-1/display-name.md`](specs/phase-1/display-name.md)
+- **Doğrulama:** Uygulandı; `tests/display-name-api.test.ts` ve `tests/display-name-screen.test.ts` geçti.
 - **Gözlenebilir davranış:** İlk girişte görünen ad zorunludur; başı ve sonu kırpılır; yalnızca boşluk kabul edilmez; yinelenen adlara izin verilir. İlk teslimde ad bir daha sorulmaz. Kurallar: `PROJE_HAFIZASI.md`.
 
 ### VP-003 — Oturumun sürmesi, çıkış ve korunan ekranlar
@@ -61,7 +62,8 @@ Oturum, test çalıştırıcı ve yerel sunucu için [Aşama 2 çıkış kanıt�
 - **Öncelik:** P0
 - **Durum:** Hazır
 - **Bağımlılık:** VP-001, VP-002. Paylaşılan maç veri sözleşmesi bu işle birlikte netleşir. TDD için Aşama 2 oturum ve sunucu kanıtı.
-- **Spec:** henüz yok; önerilen yol `specs/phase-1/publish-match.md` (gerekirse form doğrulama ve başarılı yayımlama ayrı spec’lere bölünür)
+- **Spec:** [`specs/phase-1/publish-match.md`](specs/phase-1/publish-match.md), [`specs/phase-1/publish-match-form.md`](specs/phase-1/publish-match-form.md)
+- **Doğrulama:** Uygulandı; sunucu, form ve detay testleri geçti. Fiziksel cihaz kontrolü yapılmadı.
 - **Gözlenebilir davranış:** Tarih, saat, salon ve son ayrılma saati tek formda zorunludur. Kapasite `12+2` olarak gösterilir ve değiştirilemez. Başarılı yayımlama yeni maç detayını açar. Aynı yayımlama isteğinin tekrarı ikinci maç oluşturmaz. Yayımlama otomatik yer ayırmaz. Ayrıntılı kurallar: `PROJE_HAFIZASI.md`. Eski organizatör yetkisi sorusu kapanmıştır.
 - **Aşama 3 tasarım notu:** Dört alan ve `Maçı yayımla` tek ekranda kalır; araya grup, rol veya davet adımı girmez. [Tasarım yönü](PROJE_HAFIZASI.md#goodrec-ve-spond).
 
@@ -87,7 +89,8 @@ Oturum, test çalıştırıcı ve yerel sunucu için [Aşama 2 çıkış kanıt�
 - **Öncelik:** P1
 - **Durum:** Hazır
 - **Bağımlılık:** VP-004. Katılımcı varken kayıtların korunması VP-009 ile birlikte uçtan uca doğrulanır. TDD için Aşama 2 kanıtı.
-- **Spec:** henüz yok; önerilen yol `specs/phase-1/update-match.md`
+- **Spec:** [`specs/phase-1/update-match.md`](specs/phase-1/update-match.md)
+- **Doğrulama:** Uygulandı; bağımsız doğrulayıcı geçti. Fiziksel cihaz kontrolü yapılmadı.
 - **Gözlenebilir davranış:** Yalnızca sahibi düzenleyebilir. Tarih, saat veya salon değişince mevcut kayıtlar korunur; değişiklik uygulamada gösterilir. Başlangıç değişince son ayrılma saati aynı miktarda kayar. Açık teklif süresi korunur; yeni başlangıç daha erkense teklif yeni başlangıca kısaltılır. Kaydırılan son ayrılma saati yeni başlangıçtan önce kalmazsa güncelleme reddedilir. Maç başladıktan sonra sahibi düzenleyemez. Kurallar: `PROJE_HAFIZASI.md`. Eski “katılımcı varken düzenleme” sorusu kapanmıştır.
 
 ### VP-007 — Maç iptali
@@ -97,7 +100,8 @@ Oturum, test çalıştırıcı ve yerel sunucu için [Aşama 2 çıkış kanıt�
 - **Öncelik:** P1
 - **Durum:** Hazır
 - **Bağımlılık:** VP-004. İptal sonrası katılım reddi VP-005 ve VP-009 ile doğrulanır. TDD için Aşama 2 kanıtı.
-- **Spec:** henüz yok; önerilen yol `specs/phase-1/cancel-match.md`
+- **Spec:** [`specs/phase-1/cancel-match.md`](specs/phase-1/cancel-match.md)
+- **Doğrulama:** Uygulandı; orkestratörün çalıştırdığı tam test paketi geçti. Bağımsız doğrulayıcı raporu ve fiziksel cihaz kontrolü açık.
 - **Gözlenebilir davranış:** Yalnızca sahibi iptal edebilir. İptal ayrı onay ister; onayı kapatmak bir şey yapmaz; iptal geri alınamaz. Maç başladıktan sonra sahibi iptal edemez. İptal edilmiş maçta yeni katılım ve teklif kabulü reddedilir. İlk pilotta duyuru, varsa mevcut grup kanalından organizatörün işidir.
 
 ### VP-008 — Sahibinin katılımcı listesi
@@ -107,7 +111,8 @@ Oturum, test çalıştırıcı ve yerel sunucu için [Aşama 2 çıkış kanıt�
 - **Öncelik:** P1
 - **Durum:** Hazır
 - **Bağımlılık:** VP-004. Asil, yedek ve teklif grupları VP-009, VP-010 ve VP-011 kayıtları oluşunca dolar. TDD için Aşama 2 kanıtı.
-- **Spec:** henüz yok; önerilen yol `specs/phase-1/owner-participant-list.md`
+- **Spec:** [`specs/phase-1/owner-participant-list.md`](specs/phase-1/owner-participant-list.md)
+- **Doğrulama:** Uygulandı; bağımsız doğrulayıcı geçti. Fiziksel cihaz kontrolü yapılmadı.
 - **Gözlenebilir davranış:** Liste yalnızca maç sahibine görünür. Görünen ad ve kaydın kesinleştiği saat gösterilir. Asil, yedek ve bekleyen teklif ayrı gruplanır. E-posta veya telefon paylaşılmaz. İptal edilmiş maçta mevcut asil, yedek ve teklif kayıtları sahibine görünür kalır.
 
 **Aşama 3 tasarım notu (VP-006–VP-008):** Güncellenmiş bilgiyi veya iptal durumunu maç detayında metinle göster; maç sahibinin listesinde katılımcı grupları yazıyla ayrışsın. [Tasarım yönü](PROJE_HAFIZASI.md#goodrec-ve-spond).

@@ -3,6 +3,8 @@ import "./load-env";
 import { Hono } from "hono";
 
 import { auth } from "../lib/auth";
+import { matches } from "./matches";
+import { profile } from "./profile";
 
 export const app = new Hono();
 
@@ -21,3 +23,7 @@ app.get("/api/auth/get-session", async (c) => {
 });
 
 app.all("/api/auth/*", (c) => auth.handler(c.req.raw));
+
+app.route("/api/profile", profile);
+
+app.route("/api/matches", matches);

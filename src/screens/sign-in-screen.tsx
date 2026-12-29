@@ -1,10 +1,6 @@
+import { router } from "expo-router";
 import { useState } from "react";
-import {
-  KeyboardAvoidingView,
-  ScrollView,
-  StyleSheet,
-  View,
-} from "react-native";
+import { StyleSheet, View } from "react-native";
 import {
   Button,
   HelperText,
@@ -13,8 +9,14 @@ import {
   useTheme,
 } from "react-native-paper";
 
+import { FormLayout, formStyles } from "../components/form-layout";
+import { loadProfile } from "../lib/profile";
 import { signInWithEmail } from "../lib/sign-in";
 import { signOut } from "../lib/sign-out";
+import { useSignedIn } from "../lib/use-signed-in";
+import { DisplayNameStep } from "./display-name-step";
+
+type Step = "signIn" | "profileError" | "displayName" | "welcome";
 
 export default function SignInScreen() {
   const theme = useTheme();
@@ -22,46 +24,99 @@ export default function SignInScreen() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [signedIn, setSignedIn] = useState(false);
+  const [signedInStep, setStep] = useState<Step>("signIn");
+  // Another screen can end the session while this one stays mounted below it.
+  const step = useSignedIn() ? signedInStep : "signIn";
+
+  async function openProfile() {
+    setSubmitting(true);
+    setError("");
+    const profile = await loadProfile();
+    setSubmitting(false);
+
+    if (!profile.ok) {
+      setError(profile.message);
+      setStep("profileError");
+      return;
+    }
+
+    setStep(profile.displayName === null ? "displayName" : "welcome");
+  }
 
   async function submit() {
     setSubmitting(true);
     setError("");
+    setStep("signIn");
     const result = await signInWithEmail(email, password);
-    setSubmitting(false);
 
     if (result.ok) {
-      setSignedIn(true);
+      await openProfile();
       return;
     }
 
+    setSubmitting(false);
     setError(result.message);
   }
 
-  async function handleSignOut() {
-    try {
-      await signOut();
-    } finally {
-      setSignedIn(false);
-    }
+  function handleSignOut() {
+    setError("");
+    void signOut();
   }
 
-  if (signedIn) {
+  if (step === "displayName") {
+    return (
+      <DisplayNameStep
+        onSaved={() => setStep("welcome")}
+        onSignOut={handleSignOut}
+      />
+    );
+  }
+
+  if (step === "welcome" || step === "profileError") {
     return (
       <View
         style={[styles.centered, { backgroundColor: theme.colors.background }]}
       >
-        <Text
-          variant="headlineMedium"
-          style={{ color: theme.colors.onBackground }}
-        >
-          Giriş yapıldı
-        </Text>
+        {step === "welcome" ? (
+          <>
+            <Text
+              variant="headlineMedium"
+              style={{ color: theme.colors.onBackground }}
+            >
+              Giriş yapıldı
+            </Text>
+            <Button
+              mode="contained"
+              onPress={() => router.navigate("/matches/new")}
+              contentStyle={formStyles.buttonContent}
+              style={styles.centeredButton}
+            >
+              Maç yayımla
+            </Button>
+          </>
+        ) : (
+          <>
+            <Text variant="bodyLarge" style={{ color: theme.colors.error }}>
+              {error}
+            </Text>
+            <Button
+              mode="contained"
+              onPress={openProfile}
+              loading={submitting}
+              disabled={submitting}
+              contentStyle={formStyles.buttonContent}
+              style={styles.centeredButton}
+            >
+              Yeniden dene
+            </Button>
+          </>
+        )}
         <Button
           mode="outlined"
           onPress={handleSignOut}
-          contentStyle={styles.signOutContent}
-          style={styles.signOutButton}
+          disabled={submitting}
+          contentStyle={formStyles.buttonContent}
+          style={styles.centeredButton}
         >
           Çıkış
         </Button>
@@ -70,107 +125,60 @@ export default function SignInScreen() {
   }
 
   return (
-    <KeyboardAvoidingView
-      style={[styles.flex, { backgroundColor: theme.colors.background }]}
-      behavior="padding"
+    <FormLayout
+      title="Maça katılmak için giriş yap"
+      lead="Önceden verilen deneme hesabını kullan. Uygulamada yeni kayıt yok."
     >
-      <ScrollView
-        contentInsetAdjustmentBehavior="automatic"
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.content}
+      <TextInput
+        label="E-posta"
+        mode="outlined"
+        autoCapitalize="none"
+        autoComplete="email"
+        keyboardType="email-address"
+        textContentType="emailAddress"
+        value={email}
+        onChangeText={setEmail}
+        style={formStyles.field}
+      />
+      <TextInput
+        label="Parola"
+        mode="outlined"
+        secureTextEntry
+        autoComplete="password"
+        textContentType="password"
+        value={password}
+        onChangeText={setPassword}
+        style={formStyles.field}
+      />
+
+      {error.length > 0 ? (
+        <HelperText type="error" visible padding="none">
+          {error}
+        </HelperText>
+      ) : null}
+
+      <Button
+        mode="contained"
+        onPress={submit}
+        loading={submitting}
+        disabled={submitting}
+        contentStyle={formStyles.buttonContent}
+        style={formStyles.submitButton}
       >
-        <Text
-          variant="headlineMedium"
-          style={[styles.title, { color: theme.colors.onBackground }]}
-        >
-          Maça katılmak için giriş yap
-        </Text>
-        <Text
-          variant="bodyLarge"
-          style={[styles.lead, { color: theme.colors.onSurfaceVariant }]}
-        >
-          Önceden verilen deneme hesabını kullan. Uygulamada yeni kayıt yok.
-        </Text>
-
-        <TextInput
-          label="E-posta"
-          mode="outlined"
-          autoCapitalize="none"
-          autoComplete="email"
-          keyboardType="email-address"
-          textContentType="emailAddress"
-          value={email}
-          onChangeText={setEmail}
-          style={styles.field}
-        />
-        <TextInput
-          label="Parola"
-          mode="outlined"
-          secureTextEntry
-          autoComplete="password"
-          textContentType="password"
-          value={password}
-          onChangeText={setPassword}
-          style={styles.field}
-        />
-
-        {error.length > 0 ? (
-          <HelperText type="error" visible padding="none">
-            {error}
-          </HelperText>
-        ) : null}
-
-        <Button
-          mode="contained"
-          onPress={submit}
-          loading={submitting}
-          disabled={submitting}
-          contentStyle={styles.buttonContent}
-          style={styles.button}
-        >
-          Giriş
-        </Button>
-      </ScrollView>
-    </KeyboardAvoidingView>
+        Giriş
+      </Button>
+    </FormLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: {
-    flex: 1,
-  },
   centered: {
     flex: 1,
     justifyContent: "center",
     padding: 24,
     gap: 16,
   },
-  content: {
-    paddingHorizontal: 24,
-    paddingTop: 24,
-    paddingBottom: 32,
-    gap: 12,
-  },
-  title: {
-    marginBottom: 4,
-  },
-  lead: {
-    marginBottom: 8,
-  },
-  field: {
-    backgroundColor: "transparent",
-  },
-  button: {
-    marginTop: 8,
-  },
-  buttonContent: {
-    minHeight: 48,
-  },
-  signOutButton: {
+  centeredButton: {
     alignSelf: "flex-start",
-  },
-  signOutContent: {
-    minHeight: 48,
-    minWidth: 48,
   },
 });

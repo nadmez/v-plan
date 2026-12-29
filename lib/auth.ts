@@ -1,5 +1,6 @@
 import { expo } from "@better-auth/expo";
 import { betterAuth } from "better-auth";
+import { bearer } from "better-auth/plugins";
 import { Pool } from "pg";
 
 const databaseUrl =
@@ -61,5 +62,5 @@ export const auth = betterAuth({
     enabled: true,
     disableSignUp: true,
   },
-  plugins: [expo(), restoreTrustedExpoOrigin],
+  plugins: [expo(), bearer(), restoreTrustedExpoOrigin],
 });

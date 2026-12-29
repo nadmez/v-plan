@@ -53,7 +53,8 @@ instead of relying on willpower:
 2. **Resolve the test commands.** Inspect the affected `package.json` and Vitest
    configuration. Use `pnpm test` for the full suite when that is the configured
    command and verify how to pass a single file to it. Do not assume a filename
-   extension, test location, or runner environment. If the test harness is missing,
+   extension, test location, or runner environment. Give every role that runs
+   tests the prerequisites in `AGENTS.md` → **Automated testing**. If the test harness is missing,
    report it as a prerequisite rather than treating a missing runner as a red test.
    Keep automated end-to-end testing outside this pipeline.
 3. **Run one pipeline per sub-spec.** Run Test-writer → Code-writer → Verifier

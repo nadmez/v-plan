@@ -1,0 +1,325 @@
+import { Hono, type Context } from "hono";
+
+import { authPool } from "../lib/auth";
+import { apiError } from "./api-error";
+import {
+  isUuid,
+  parseLeaveDeadline,
+  parseRequestId,
+  parseStartsAt,
+  parseVenue,
+} from "./match-input";
+import { requireSession, type SessionEnv } from "./session";
+
+const mainCapacity = 12;
+const reserveCapacity = 2;
+
+type MatchDetails = { venue: string; startsAt: Date; leaveDeadline: Date };
+
+type StoredMatch = MatchDetails & {
+  id: string;
+  ownerId: string;
+  canceledAt: Date | null;
+};
+
+const storedMatchColumns = `id, owner_id AS "ownerId", venue,
+  starts_at AS "startsAt", leave_deadline AS "leaveDeadline",
+  canceled_at AS "canceledAt"`;
+
+/** Throws `match_not_found` for an unknown or malformed id. */
+async function loadMatch(id: string): Promise<StoredMatch> {
+  // PostgreSQL would raise a cast error for a malformed id.
+  if (!isUuid(id)) {
+    throw apiError(404, "match_not_found");
+  }
+  const { rows } = await authPool.query<StoredMatch>(
+    `SELECT ${storedMatchColumns} FROM "match" WHERE id = $1`,
+    [id]
+  );
+  if (rows.length === 0) {
+    throw apiError(404, "match_not_found");
+  }
+  return rows[0];
+}
+
+async function findPublishedMatch(
+  ownerId: string,
+  requestId: string
+): Promise<StoredMatch | undefined> {
+  const { rows } = await authPool.query<StoredMatch>(
+    `SELECT ${storedMatchColumns} FROM "match"
+     WHERE owner_id = $1 AND request_id = $2`,
+    [ownerId, requestId]
+  );
+  return rows[0];
+}
+
+/**
+ * Returns undefined when the owner already used this request id. The unique
+ * constraint decides this, so concurrent repeats cannot add a second match.
+ */
+async function insertMatch(
+  ownerId: string,
+  requestId: string,
+  { venue, startsAt, leaveDeadline }: MatchDetails
+): Promise<StoredMatch | undefined> {
+  const { rows } = await authPool.query<StoredMatch>(
+    `INSERT INTO "match"
+       (owner_id, request_id, venue, starts_at, leave_deadline)
+     VALUES ($1, $2, $3, $4, $5)
+     ON CONFLICT (owner_id, request_id) DO NOTHING
+     RETURNING ${storedMatchColumns}`,
+    [ownerId, requestId, venue, startsAt, leaveDeadline]
+  );
+  return rows[0];
+}
+
+/** The shared `match` response shape. Must not reveal who the owner is. */
+function toMatchResponse(match: StoredMatch, viewerId: string) {
+  return {
+    id: match.id,
+    venue: match.venue,
+    startsAt: match.startsAt.toISOString(),
+    leaveDeadline: match.leaveDeadline.toISOString(),
+    mainCapacity,
+    reserveCapacity,
+    canceledAt: match.canceledAt?.toISOString() ?? null,
+    isOwner: match.ownerId === viewerId,
+  };
+}
+
+/** Returns no fields for malformed JSON or a body that is not an object. */
+async function readFields(c: Context): Promise<Record<string, unknown>> {
+  const body: unknown = await c.req.json().catch(() => null);
+  return typeof body === "object" && body !== null ? { ...body } : {};
+}
+
+export const matches = new Hono<SessionEnv>();
+
+matches.use(requireSession);
+
+matches.post("/", async (c) => {
+  const ownerId = c.get("userId");
+  const fields = await readFields(c);
+  const requestId = parseRequestId(fields.requestId);
+
+  // Before the other fields are checked: a late repeat must still succeed
+  // when, for example, the start has passed since.
+  const published = await findPublishedMatch(ownerId, requestId);
+  if (published) {
+    return c.json({ match: toMatchResponse(published, ownerId) });
+  }
+
+  const venue = parseVenue(fields.venue);
+  const startsAt = parseStartsAt(fields.startsAt);
+  const leaveDeadline = parseLeaveDeadline(fields.leaveDeadline, startsAt);
+
+  const created = await insertMatch(ownerId, requestId, {
+    venue,
+    startsAt,
+    leaveDeadline,
+  });
+  if (created) {
+    return c.json({ match: toMatchResponse(created, ownerId) }, 201);
+  }
+
+  const concurrent = await findPublishedMatch(ownerId, requestId);
+  if (!concurrent) {
+    throw new Error("The match of a repeated publish request is missing");
+  }
+  return c.json({ match: toMatchResponse(concurrent, ownerId) });
+});
+
+matches.get("/:id", async (c) => {
+  const match = await loadMatch(c.req.param("id"));
+  return c.json({ match: toMatchResponse(match, c.get("userId")) });
+});
+
+function checkEditable(match: StoredMatch, userId: string): void {
+  if (match.ownerId !== userId) {
+    throw apiError(403, "not_match_owner");
+  }
+  if (match.canceledAt !== null) {
+    throw apiError(409, "match_canceled");
+  }
+  if (match.startsAt.getTime() <= Date.now()) {
+    throw apiError(409, "match_started");
+  }
+}
+
+function updatedDetails(
+  match: StoredMatch,
+  fields: Record<string, unknown>
+): MatchDetails {
+  const venue = parseVenue(fields.venue);
+  const startsAt = parseStartsAt(fields.startsAt);
+  if (fields.leaveDeadline !== undefined) {
+    return {
+      venue,
+      startsAt,
+      leaveDeadline: parseLeaveDeadline(fields.leaveDeadline, startsAt),
+    };
+  }
+
+  const leaveDeadline = new Date(
+    match.leaveDeadline.getTime() +
+      startsAt.getTime() -
+      match.startsAt.getTime()
+  );
+  if (leaveDeadline.getTime() >= startsAt.getTime()) {
+    throw apiError(400, "leave_deadline_not_before_start");
+  }
+  return { venue, startsAt, leaveDeadline };
+}
+
+async function updateMatch(
+  id: string,
+  userId: string,
+  fields: Record<string, unknown>
+): Promise<StoredMatch> {
+  if (!isUuid(id)) {
+    throw apiError(404, "match_not_found");
+  }
+
+  const client = await authPool.connect();
+  try {
+    await client.query("BEGIN");
+    const { rows } = await client.query<StoredMatch>(
+      `SELECT ${storedMatchColumns} FROM "match" WHERE id = $1 FOR UPDATE`,
+      [id]
+    );
+    const match = rows[0];
+    if (!match) {
+      throw apiError(404, "match_not_found");
+    }
+    checkEditable(match, userId);
+    const { venue, startsAt, leaveDeadline } = updatedDetails(match, fields);
+
+    const updated = await client.query<StoredMatch>(
+      `UPDATE "match"
+       SET venue = $2, starts_at = $3, leave_deadline = $4
+       WHERE id = $1
+       RETURNING ${storedMatchColumns}`,
+      [id, venue, startsAt, leaveDeadline]
+    );
+    await client.query(
+      `UPDATE match_registration
+       SET offer_expires_at = $2
+       WHERE match_id = $1 AND status = 'offer' AND offer_expires_at > $2`,
+      [id, startsAt]
+    );
+    await client.query("COMMIT");
+    return updated.rows[0];
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+matches.patch("/:id", async (c) => {
+  const userId = c.get("userId");
+  const fields = await readFields(c);
+  const updated = await updateMatch(c.req.param("id"), userId, fields);
+  return c.json({ match: toMatchResponse(updated, userId) });
+});
+
+function checkCancelable(match: StoredMatch, userId: string): void {
+  if (match.ownerId !== userId) {
+    throw apiError(403, "not_match_owner");
+  }
+  // A repeated cancel returns the first time, even after the start.
+  if (match.canceledAt !== null) {
+    return;
+  }
+  if (match.startsAt.getTime() <= Date.now()) {
+    throw apiError(409, "match_started");
+  }
+}
+
+async function cancelMatch(id: string, userId: string): Promise<StoredMatch> {
+  if (!isUuid(id)) {
+    throw apiError(404, "match_not_found");
+  }
+
+  const client = await authPool.connect();
+  try {
+    await client.query("BEGIN");
+    const { rows } = await client.query<StoredMatch>(
+      `SELECT ${storedMatchColumns} FROM "match" WHERE id = $1 FOR UPDATE`,
+      [id]
+    );
+    const match = rows[0];
+    if (!match) {
+      throw apiError(404, "match_not_found");
+    }
+    checkCancelable(match, userId);
+    if (match.canceledAt !== null) {
+      await client.query("COMMIT");
+      return match;
+    }
+
+    const updated = await client.query<StoredMatch>(
+      `UPDATE "match"
+       SET canceled_at = $2
+       WHERE id = $1
+       RETURNING ${storedMatchColumns}`,
+      [id, new Date()]
+    );
+    await client.query("COMMIT");
+    return updated.rows[0];
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+matches.post("/:id/cancel", async (c) => {
+  const userId = c.get("userId");
+  const canceled = await cancelMatch(c.req.param("id"), userId);
+  return c.json({ match: toMatchResponse(canceled, userId) });
+});
+
+type StoredRegistration = {
+  id: string;
+  displayName: string | null;
+  confirmedAt: Date;
+  status: "main" | "reserve" | "offer";
+};
+
+function participantsWithStatus(
+  registrations: StoredRegistration[],
+  status: StoredRegistration["status"]
+) {
+  return registrations
+    .filter((registration) => registration.status === status)
+    .map(({ id, displayName, confirmedAt }) => ({
+      id,
+      displayName,
+      confirmedAt: confirmedAt.toISOString(),
+    }));
+}
+
+matches.get("/:id/participants", async (c) => {
+  const match = await loadMatch(c.req.param("id"));
+  if (match.ownerId !== c.get("userId")) {
+    throw apiError(403, "not_match_owner");
+  }
+  const { rows } = await authPool.query<StoredRegistration>(
+    `SELECT r.id, p.display_name AS "displayName",
+            r.confirmed_at AS "confirmedAt", r.status
+     FROM match_registration r
+     LEFT JOIN player_profile p ON p.user_id = r.user_id
+     WHERE r.match_id = $1
+     ORDER BY r.confirmed_at ASC`,
+    [match.id]
+  );
+  return c.json({
+    main: participantsWithStatus(rows, "main"),
+    reserve: participantsWithStatus(rows, "reserve"),
+    offers: participantsWithStatus(rows, "offer"),
+  });
+});

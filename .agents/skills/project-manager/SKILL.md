@@ -18,6 +18,7 @@ Onaylı kapsamı ve Product Owner’ın hazır işlerini uygulanabilir bir tesli
 ## Teslim kanıtı
 
 - TDD durumunu bağımsız doğrulayıcının geçen test raporundan al. Test dosyalarını, uygulama kodunu veya kabul kriterlerini değiştirme. Test geçmediyse ya da kanıt yoksa “geçti” yazma.
+- Manuel cihaz kontrolü hazırlarken önce `pnpm db:start`, ardından `pnpm server` süreçlerinin çalıştığını doğrula. Ayrıntı: `AGENTS.md` → **Manual testing**.
 - İlk hazır olma kontrolü için geçen bağımsız test raporuyla birlikte çekirdek maç açma ve katılım akışının eldeki bir fiziksel cihazda **Expo Go ile manuel** doğrulandığını kaydet. Bu koşullar sağlanırsa `İlk hazır olma kontrolü geçti` diyebilirsin. İkinci cihaz eksikse platformunu, açık riski ve sonraki manuel denemeyi yaz.
 - Sonraki cihaz kontrolünü durum özetinde eylem olarak belirt: çekirdek akışı o fiziksel cihazda Expo Go ile tekrarla ve sonucu, başarılı ya da başarısız, `TESLIM_PLANI.md` dosyasına kaydet. Henüz yapılmamış kontrolü sonuç olarak yazma. Yalnızca durum özeti istenmişse bu kaydı sıradaki adım olarak yaz; dosyayı o anda değiştirme.
 - `iPhone ve Android doğrulaması tamamlandı` durumunu ancak iki fiziksel platformda da doğrulama kanıtı varsa kullan. Tek cihazdan diğer platforma sonuç genelleme. Gerçek push’un development build ile doğrulanması ayrı, sonraki teslimin kontrolüdür.

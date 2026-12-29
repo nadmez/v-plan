@@ -12,7 +12,7 @@
     "web": "expo start --web",
     "db:start": "tsx server/db/start.ts",
     "db:stop": "tsx server/db/stop.ts",
-    "db:migrate": "npx auth@1.7.32 migrate --config ./lib/auth.ts --yes",
+    "db:migrate": "npx auth@1.7.32 migrate --config ./lib/auth.ts --yes && tsx server/db/migrate.ts",
     "db:seed": "tsx server/db/seed.ts",
     "server": "tsx server/index.ts",
     "test": "vitest run",

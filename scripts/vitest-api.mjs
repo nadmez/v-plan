@@ -1,6 +1,18 @@
 import { once } from "node:events";
 import { createAdaptorServer } from "@hono/node-server";
 
+const trialEmails = ["oyuncu1@vplan.local", "oyuncu2@vplan.local"];
+
+/** Lets the sign-in and sign-out tests reach the welcome state directly. */
+async function nameTrialAccounts(pool) {
+  await pool.query(
+    `INSERT INTO player_profile (user_id, display_name)
+     SELECT id, name FROM "user" WHERE email = ANY($1)
+     ON CONFLICT (user_id) DO NOTHING`,
+    [trialEmails]
+  );
+}
+
 async function closeServer(server) {
   const closed = new Promise((resolve, reject) => {
     server.close((error) => (error ? reject(error) : resolve()));
@@ -36,6 +48,9 @@ export default async function setup(project) {
   try {
     ({ app } = await import("../server/app"));
     ({ authPool } = await import("../lib/auth"));
+    const { migrateAppTables } = await import("../server/db/migrate");
+    await migrateAppTables(authPool);
+    await nameTrialAccounts(authPool);
     project.provide("apiUrl", apiUrl);
   } catch (error) {
     await teardown();

@@ -2,7 +2,7 @@
 
 Son güncelleme: 28 Aralık 2026
 
-Durum: Aşama 2 tamamlandı · Android açılış, giriş ve çıkış kullanıcı tarafından doğrulandı · Bağımsız Vitest 100/100, mobil test 1/1 geçti · Sırada Aşama 3 · Gerçek pilot topluluğu henüz yok
+Durum: Aşama 2 tamamlandı · Aşama 3 özellikleri uygulandı, VP-007 bağımsız doğrulaması açık · Vitest 333/333, mobil test 1/1 geçti · Aşama 3 cihaz kontrolü yapılmadı · Sırada Aşama 4 · Gerçek pilot topluluğu henüz yok
 Soru-cevap kaydı: [`SORU_CEVAP_HAFIZASI.md`](SORU_CEVAP_HAFIZASI.md) — daha önce yanıtlanan ürün, teslim ve ortam soruları. Değişen yanıtlar orada geçmiş olarak durur. Ajan aynı soruyu yeniden sormadan önce bu dosyaya bakar.
 
 ## Yeni oturum
@@ -21,6 +21,8 @@ Bu kural her aşama ve her yeni oturum içindir. Bir aşama birden fazla oturum 
    - Spec → `specs/`
    - Teknik seçim (sunucu, kimlik kütüphanesi, Expo SDK, test yolu) → bu dosyadaki açık sorular / karar günlüğü
 7. TDD, commit yasağı, harcama onayı ve manuel cihaz kontrolü aşağıdaki devir maddelerindedir. Kanıt yoksa işi tamamlandı sayma.
+8. Manuel denemeden önce proje kökünde sırayla `pnpm db:start` ve `pnpm server` süreçlerini çalışır durumda tut. Ayrıntı: [`AGENTS.md`](AGENTS.md#manual-testing) → **Manual testing**.
+9. Otomatik Vitest testlerinden (`pnpm test`) önce `pnpm db:start` sürecini çalışır durumda tut. Ayrıntı: [`AGENTS.md`](AGENTS.md#automated-testing) → **Automated testing**.
 
 ## Ürün çerçevesi
 
@@ -97,6 +99,8 @@ Aşama 2’nin giriş/çıkış cihaz kontrolleri bu araştırmadan bağımsızd
 - **28 Aralık 2026 — Görsel ve davranış referansları:** [GoodRec ve Spond](#goodrec-ve-spond) önerileri mevcut Aşama 3–5 işlerine bağlandı. Ürün kapsamı ve teslim sırası değişmedi.
 - **28 Aralık 2026 — Aşama 2 kapanışı:** Kullanıcı fiziksel Android’de açılış, giriş ve çıkışı doğruladı (Q-063). `pnpm test` Vitest olarak kaldı; kendi yerel API’sini `vplan_test` üzerinde açıp kapatıyor. Gerçek React Native ekranını yükleyen temsili test için ayrı `pnpm test:native` (`jest-expo`) eklendi. PostgreSQL kapatma ve API sağlık uç noktası düzeltildi; migrasyon CLI sürümü `auth@1.7.32` olarak sabitlendi. Sonuçlar [`TESLIM_PLANI.md`](TESLIM_PLANI.md#aşama-2--çalışan-yerel-temel) içinde.
 
+- **28 Aralık 2026 — Aşama 3:** Kullanıcı Aşama 3’e `/tdd-pipeline` ile alt ajanlar kullanarak geçilmesini istedi. Görünen ad, maç yayımlama, sahip katılımcı listesi, güncelleme ve onaylı iptal uygulandı. Maç verisi `match`, katılımcı kayıtları `match_registration` tablosundadır; uygulama tabloları yeniden çalıştırılabilir `server/db/schema.sql` ile oluşturulur. Kanıtlar [`TESLIM_PLANI.md`](TESLIM_PLANI.md#aşama-3--organizatörün-maçı-yönetmesi) içinde.
+
 ## Açık sorular
 
 Yanıtlanmış soruların tam listesi ve değişen yanıtlar: [`SORU_CEVAP_HAFIZASI.md`](SORU_CEVAP_HAFIZASI.md). Aşağıdakiler hâlâ açıktır.
@@ -156,7 +160,7 @@ Planın sahibi **Project Manager**. Sıra bağımlılıkları gösterir; kapasit
 3. Kod yazarı her seferinde proje içindeki [`karpathy-guidelines`](.agents/skills/karpathy-guidelines/SKILL.md) ile sade ve kapsamı sınırlı çözüm üretir. [`clean-code`](.agents/skills/clean-code/SKILL.md) okunabilirlik için kullanılır. React Native istemci işinde [`vercel-react-native-skills`](.agents/skills/vercel-react-native-skills/SKILL.md), Expo ekranı/yerleşim/navigasyon veya yerel kontrol işinde ayrıca [`expo-native-ui`](.agents/skills/expo-native-ui/SKILL.md) uygulanır. Her UI veya UX işinde ayrıca [`ui-ux-pro-max`](.agents/skills/ui-ux-pro-max/SKILL.md) ve [`frontend-design`](.agents/skills/frontend-design/SKILL.md) okunur; `ui-ux-pro-max` araması `python3 .agents/skills/ui-ux-pro-max/scripts/search.py` ile yapılır. Sadece sunucu ya da saf iş mantığı için bu görsel rehberler yüklenmez. Kütüphane ve SDK kararlarını proje içindeki [`find-docs`](.agents/skills/find-docs/SKILL.md) ile güncel belgelerden doğrula; rehberler onaylı Paper ve `FlatList` tercihlerinin yerine geçmez.
 4. Her devirde spec ve test yollarını, kırmızı/yeşil komutu ve sonucunu, değişen dosyaları, açık engelleri ve yapılmamış cihaz kontrollerini kaydet. Test dosyalarını gevşetme; otomatik uçtan uca test ekleme veya çalıştırma. Fiziksel cihaz kontrolü manueldir. Commit/push veya harcama yapma; kullanıcı aksini açıkça istemedikçe uygulama işlerini yerel tut.
 
-Aşama 1 ve 2 çıkış kanıtları [`TESLIM_PLANI.md`](TESLIM_PLANI.md) içindedir. Sıradaki teslim işi Aşama 3’te, VP-002 bağımlılığıyla birlikte maç yayımlamayı hazırlamaktır. Deneme hesapları kullanmak gerçek pilotun yapıldığı anlamına gelmez.
+Aşama 1 ve 2 çıkış kanıtları [`TESLIM_PLANI.md`](TESLIM_PLANI.md) içindedir. Sıradaki teslim işi, VP-007’nin bağımsız doğrulamasından sonra Aşama 4’te VP-005 maç listesi ve detayıdır. Deneme hesapları kullanmak gerçek pilotun yapıldığı anlamına gelmez.
 
 ## İnternette doğrulanan React Native / Expo ajan becerileri
 
