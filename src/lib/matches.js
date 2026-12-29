@@ -293,6 +293,115 @@ function participantsFrom(items) {
     confirmedAt: new Date(confirmedAt),
   }));
 }
+const JOIN_ERROR = "Maça katılınamadı. Yeniden deneyin.";
+const MAIN_FULL_ERROR = "Asil yer kalmadı.";
+const DISPLAY_NAME_JOIN_ERROR = "Görünen ad gerekli.";
+function joinRejection(code) {
+  if (code === "main_full") {
+    return MAIN_FULL_ERROR;
+  }
+  if (code === "display_name_required") {
+    return DISPLAY_NAME_JOIN_ERROR;
+  }
+  if (code === "match_canceled" || code === "match_started") {
+    return code;
+  }
+  return JOIN_ERROR;
+}
+/** Confirms a main spot. A repeat for the same account stays successful. */
+export async function joinMatch(id) {
+  let response;
+  try {
+    response = await requestApi(`/api/matches/${encodeURIComponent(id)}/join`, {
+      method: "POST",
+    });
+  } catch {
+    return { ok: false, status: "failed", message: CONNECTION_ERROR };
+  }
+  if (response.status === 401) {
+    return { ok: false, status: "unauthorized" };
+  }
+  if (response.ok) {
+    try {
+      const body = response.body;
+      const serverTime = new Date(body.serverTime);
+      if (
+        typeof body.mainAvailable !== "number" ||
+        typeof body.reserveAvailable !== "number" ||
+        Number.isNaN(serverTime.getTime())
+      ) {
+        return { ok: false, status: "failed", message: JOIN_ERROR };
+      }
+      return {
+        ok: true,
+        availability: availabilityFrom(body),
+        serverTime,
+      };
+    } catch {
+      return { ok: false, status: "failed", message: JOIN_ERROR };
+    }
+  }
+  const code = response.body?.error;
+  return {
+    ok: false,
+    status: "rejected",
+    error: typeof code === "string" ? code : null,
+    message: joinRejection(code),
+  };
+}
+const LEAVE_ERROR = "Maçtan ayrılınamadı. Yeniden deneyin.";
+const LEAVE_DEADLINE_PASSED = "Son ayrılma saati geçti";
+function leaveRejection(code) {
+  if (code === "leave_deadline_passed") {
+    return LEAVE_DEADLINE_PASSED;
+  }
+  if (code === "match_canceled" || code === "match_started") {
+    return code;
+  }
+  return LEAVE_ERROR;
+}
+/** Leaves a main spot. A repeat with no registration stays successful. */
+export async function leaveMatch(id) {
+  let response;
+  try {
+    response = await requestApi(
+      `/api/matches/${encodeURIComponent(id)}/leave`,
+      { method: "POST" }
+    );
+  } catch {
+    return { ok: false, status: "failed", message: CONNECTION_ERROR };
+  }
+  if (response.status === 401) {
+    return { ok: false, status: "unauthorized" };
+  }
+  if (response.ok) {
+    try {
+      const body = response.body;
+      const serverTime = new Date(body.serverTime);
+      if (
+        typeof body.mainAvailable !== "number" ||
+        typeof body.reserveAvailable !== "number" ||
+        Number.isNaN(serverTime.getTime())
+      ) {
+        return { ok: false, status: "failed", message: LEAVE_ERROR };
+      }
+      return {
+        ok: true,
+        availability: availabilityFrom(body),
+        serverTime,
+      };
+    } catch {
+      return { ok: false, status: "failed", message: LEAVE_ERROR };
+    }
+  }
+  const code = response.body?.error;
+  return {
+    ok: false,
+    status: "rejected",
+    error: typeof code === "string" ? code : null,
+    message: leaveRejection(code),
+  };
+}
 export async function loadParticipants(matchId) {
   let response;
   try {

@@ -88,6 +88,51 @@ function toAvailabilityFields(row) {
         : null,
   };
 }
+async function readAvailability(queryable, matchId, viewerId, serverTime) {
+  const { rows } = await queryable.query(
+    `SELECT
+       COUNT(id) FILTER (WHERE status = 'main')::int AS "mainCount",
+       COUNT(id) FILTER (WHERE status = 'reserve')::int AS "reserveCount",
+       COUNT(id) FILTER (
+         WHERE status = 'offer' AND offer_expires_at > $2
+       )::int AS "activeOfferCount",
+       MAX(
+         CASE
+           WHEN user_id = $3 AND status = 'main' THEN 'main'
+           WHEN user_id = $3 AND status = 'reserve' THEN 'reserve'
+           WHEN user_id = $3 AND status = 'offer' AND offer_expires_at > $2
+             THEN 'offer'
+         END
+       ) AS "myStatus",
+       MAX(
+         CASE
+           WHEN user_id = $3 AND status = 'offer' AND offer_expires_at > $2
+             THEN offer_expires_at
+         END
+       ) AS "offerExpiresAt"
+     FROM match_registration
+     WHERE match_id = $1`,
+    [matchId, serverTime, viewerId]
+  );
+  return {
+    ...toAvailabilityFields(rows[0]),
+    serverTime: serverTime.toISOString(),
+  };
+}
+async function hasDisplayName(queryable, userId) {
+  const { rows } = await queryable.query(
+    "SELECT display_name FROM player_profile WHERE user_id = $1",
+    [userId]
+  );
+  return Boolean(rows[0]?.display_name?.trim());
+}
+function isActiveOffer(registration, serverTime) {
+  return (
+    registration.status === "offer" &&
+    registration.offerExpiresAt !== null &&
+    registration.offerExpiresAt.getTime() > serverTime.getTime()
+  );
+}
 export const matches = new Hono();
 matches.use(requireSession);
 matches.get("/", async (c) => {
@@ -168,37 +213,148 @@ matches.get("/:id", async (c) => {
 });
 matches.get("/:id/availability", async (c) => {
   const match = await loadMatch(c.req.param("id"));
-  const viewerId = c.get("userId");
-  const serverTime = new Date();
-  const { rows } = await authPool.query(
-    `SELECT
-       COUNT(id) FILTER (WHERE status = 'main')::int AS "mainCount",
-       COUNT(id) FILTER (WHERE status = 'reserve')::int AS "reserveCount",
-       COUNT(id) FILTER (
-         WHERE status = 'offer' AND offer_expires_at > $2
-       )::int AS "activeOfferCount",
-       MAX(
-         CASE
-           WHEN user_id = $3 AND status = 'main' THEN 'main'
-           WHEN user_id = $3 AND status = 'reserve' THEN 'reserve'
-           WHEN user_id = $3 AND status = 'offer' AND offer_expires_at > $2
-             THEN 'offer'
-         END
-       ) AS "myStatus",
-       MAX(
-         CASE
-           WHEN user_id = $3 AND status = 'offer' AND offer_expires_at > $2
-             THEN offer_expires_at
-         END
-       ) AS "offerExpiresAt"
-     FROM match_registration
-     WHERE match_id = $1`,
-    [match.id, serverTime, viewerId]
+  return c.json(
+    await readAvailability(authPool, match.id, c.get("userId"), new Date())
   );
-  return c.json({
-    ...toAvailabilityFields(rows[0]),
-    serverTime: serverTime.toISOString(),
-  });
+});
+async function joinMainSpot(id, userId) {
+  if (!isUuid(id)) {
+    throw apiError(404, "match_not_found");
+  }
+  const client = await authPool.connect();
+  try {
+    await client.query("BEGIN");
+    const { rows } = await client.query(
+      `SELECT ${storedMatchColumns} FROM "match" WHERE id = $1 FOR UPDATE`,
+      [id]
+    );
+    const match = rows[0];
+    if (!match) {
+      throw apiError(404, "match_not_found");
+    }
+    const serverTime = new Date();
+    const existing = await client.query(
+      `SELECT status, offer_expires_at AS "offerExpiresAt"
+       FROM match_registration
+       WHERE match_id = $1 AND user_id = $2`,
+      [id, userId]
+    );
+    const registration = existing.rows[0];
+    if (registration?.status === "main") {
+      const availability = await readAvailability(
+        client,
+        id,
+        userId,
+        serverTime
+      );
+      await client.query("COMMIT");
+      return { created: false, availability };
+    }
+    if (!(await hasDisplayName(client, userId))) {
+      throw apiError(409, "display_name_required");
+    }
+    if (match.canceledAt !== null) {
+      throw apiError(409, "match_canceled");
+    }
+    if (match.startsAt.getTime() <= serverTime.getTime()) {
+      throw apiError(409, "match_started");
+    }
+    if (
+      registration &&
+      (registration.status === "reserve" ||
+        isActiveOffer(registration, serverTime))
+    ) {
+      throw apiError(409, "already_registered");
+    }
+    const availabilityBefore = await readAvailability(
+      client,
+      id,
+      userId,
+      serverTime
+    );
+    if (availabilityBefore.mainAvailable === 0) {
+      throw apiError(409, "main_full");
+    }
+    if (registration) {
+      await client.query(
+        `UPDATE match_registration
+         SET status = 'main', confirmed_at = $3, offer_expires_at = NULL
+         WHERE match_id = $1 AND user_id = $2`,
+        [id, userId, serverTime]
+      );
+    } else {
+      await client.query(
+        `INSERT INTO match_registration
+           (match_id, user_id, status, confirmed_at)
+         VALUES ($1, $2, 'main', $3)`,
+        [id, userId, serverTime]
+      );
+    }
+    const availability = await readAvailability(client, id, userId, serverTime);
+    await client.query("COMMIT");
+    return { created: true, availability };
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+matches.post("/:id/join", async (c) => {
+  const joined = await joinMainSpot(c.req.param("id"), c.get("userId"));
+  return c.json(joined.availability, joined.created ? 201 : 200);
+});
+async function leaveMainSpot(id, userId) {
+  if (!isUuid(id)) {
+    throw apiError(404, "match_not_found");
+  }
+  const client = await authPool.connect();
+  try {
+    await client.query("BEGIN");
+    const { rows } = await client.query(
+      `SELECT ${storedMatchColumns} FROM "match" WHERE id = $1 FOR UPDATE`,
+      [id]
+    );
+    const match = rows[0];
+    if (!match) {
+      throw apiError(404, "match_not_found");
+    }
+    const serverTime = new Date();
+    const existing = await client.query(
+      `SELECT status FROM match_registration
+       WHERE match_id = $1 AND user_id = $2`,
+      [id, userId]
+    );
+    // Q-079: no main row means the account is already left.
+    if (existing.rows[0]?.status === "main") {
+      if (match.canceledAt !== null) {
+        throw apiError(409, "match_canceled");
+      }
+      if (match.startsAt.getTime() <= serverTime.getTime()) {
+        throw apiError(409, "match_started");
+      }
+      // Q-077: leave stays open at the exact deadline.
+      if (serverTime.getTime() > match.leaveDeadline.getTime()) {
+        throw apiError(409, "leave_deadline_passed");
+      }
+      await client.query(
+        `DELETE FROM match_registration
+         WHERE match_id = $1 AND user_id = $2 AND status = 'main'`,
+        [id, userId]
+      );
+    }
+    const availability = await readAvailability(client, id, userId, serverTime);
+    await client.query("COMMIT");
+    return availability;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+matches.post("/:id/leave", async (c) => {
+  return c.json(await leaveMainSpot(c.req.param("id"), c.get("userId")));
 });
 function checkEditable(match, userId) {
   if (match.ownerId !== userId) {

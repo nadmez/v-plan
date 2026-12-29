@@ -99,6 +99,28 @@ function expectMatchesResponse(result) {
 function findMatch(response, id) {
   return response.matches.find((match) => match.id === id);
 }
+async function upcomingMatchIds(asOf) {
+  const { rows } = await pool.query(
+    `SELECT id FROM "match"
+     WHERE canceled_at IS NULL AND starts_at > $1
+     ORDER BY id`,
+    [asOf]
+  );
+  return rows.map((row) => row.id);
+}
+function sameIds(left, right) {
+  return (
+    left.length === right.length &&
+    left.every((id, index) => id === right[index])
+  );
+}
+function expectReturnedMatchesAreUpcoming(body) {
+  const serverMs = Date.parse(body.serverTime);
+  for (const item of body.matches) {
+    expect(item.canceledAt).toBeNull();
+    expect(Date.parse(item.startsAt)).toBeGreaterThan(serverMs);
+  }
+}
 const minutesFromNow = (minutes) => new Date(Date.now() + minutes * 60 * 1000);
 describe("GET /api/matches", () => {
   it("returns 200 with matches and serverTime, keeping only upcoming uncanceled matches with exact fields", async () => {
@@ -208,23 +230,46 @@ describe("GET /api/matches", () => {
   });
   it("returns 200 with { matches: [], serverTime } when there are no upcoming matches", async () => {
     const token = await newToken();
-    const { rows } = await pool.query(`SELECT count(*)::int AS upcoming
-       FROM "match"
-       WHERE canceled_at IS NULL AND starts_at > NOW()`);
-    const body = expectMatchesResponse(await getMatches(token));
     // vplan_test is shared across parallel test files and retains prior rows.
-    // Deleting global rows here would break concurrent tests; assert exact empty
-    // output when the table has no upcoming rows and exact DB count otherwise.
-    if (rows[0].upcoming === 0) {
+    // Deleting global rows here would break concurrent tests. Snapshot the DB,
+    // GET, then snapshot again; compare only when those snapshots stay stable.
+    const maxAttempts = 8;
+    let body;
+    let beforeIds = [];
+    let afterIds = [];
+    let snapshotsStable = false;
+    for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+      beforeIds = await upcomingMatchIds(new Date());
+      body = expectMatchesResponse(await getMatches(token));
+      afterIds = await upcomingMatchIds(body.serverTime);
+      if (sameIds(beforeIds, afterIds)) {
+        snapshotsStable = true;
+        break;
+      }
+    }
+    expectReturnedMatchesAreUpcoming(body);
+    if (snapshotsStable) {
+      if (beforeIds.length === 0) {
+        expect(body.matches).toEqual([]);
+      } else {
+        expect(body.matches.map((match) => match.id).sort()).toEqual(beforeIds);
+      }
+      return;
+    }
+    const returnedIds = body.matches.map((match) => match.id);
+    if (returnedIds.length > 0) {
+      const { rows } = await pool.query(
+        `SELECT id FROM "match" WHERE id = ANY($1::uuid[])`,
+        [returnedIds]
+      );
+      expect(rows.map((row) => row.id).sort()).toEqual([...returnedIds].sort());
+    }
+    if (
+      beforeIds.length === 0 &&
+      afterIds.length === 0 &&
+      body.matches.length === 0
+    ) {
       expect(body.matches).toEqual([]);
-    } else {
-      const { rows: expectedRows } = await pool.query(
-        `SELECT id FROM "match" WHERE canceled_at IS NULL AND starts_at > $1`,
-        [body.serverTime]
-      );
-      expect(body.matches.map((match) => match.id).sort()).toEqual(
-        expectedRows.map((row) => row.id).sort()
-      );
     }
   });
   it("returns 401 when unauthenticated or given an invalid token", async () => {

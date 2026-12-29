@@ -129,7 +129,8 @@ Oturum, test çalıştırıcı ve yerel sunucu için [Aşama 2 çıkış kanıt�
 - **Öncelik:** P0
 - **Durum:** Hazır
 - **Bağımlılık:** VP-003, VP-004, VP-005. TDD ve eşzamanlılık kanıtı için Aşama 2 test PostgreSQL’i gerekir; bu ürün kuralı blokesi değildir.
-- **Spec:** henüz yok; önerilen yollar `specs/phase-1/join-main-spot.md`, `specs/phase-1/leave-match.md`, `specs/phase-1/last-main-spot-race.md`
+- **Spec:** [`specs/phase-1/join-main-spot.md`](specs/phase-1/join-main-spot.md), [`specs/phase-1/leave-match.md`](specs/phase-1/leave-match.md), [`specs/phase-1/last-main-spot-race.md`](specs/phase-1/last-main-spot-race.md)
+- **Doğrulama:** Asil katılım, ayrılma ve son asil yer yarışı 29 Aralık 2026’da bağımsız doğrulayıcıdan **PASS** aldı (`pnpm test` 29 dosya / 499/499, iki çalıştırma; `pnpm test:native` 2/2). Fiziksel cihaz kontrolü açık.
 - **Gözlenebilir davranış:** Asil yer varken `Katıl` sunulur; `Yedek yazıl` sunulmaz. Kayıt sunucuda kesinleşir. Aynı hesap aynı maçta en fazla bir aktif durumda olur; ağ tekrarı ikinci kayıt açmaz. Son boş asil yere iki geçerli talep yarışınca yalnızca biri o yeri alır; kaybeden izinsiz yedeğe yazılmaz. `Ayrıl` ayrı onay ister. Son ayrılma saati, başlamış maç, yeniden katılma ve kapasite kuralları: `PROJE_HAFIZASI.md`.
 
 ### VP-010 — Yedek yazılma ve yedekten ayrılma

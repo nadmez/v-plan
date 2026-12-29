@@ -1,6 +1,6 @@
 # v-plan — Soru-cevap hafızası
 
-Son güncelleme: 29 Aralık 2026 (Aşama 4 karşılama listesi)
+Son güncelleme: 29 Aralık 2026 (Aşama 4 oturum teyidi)
 Amaç: Ajanların daha önce sorulmuş ürün, teslim ve ortam sorularını yeniden sormaması.  
 Güncel ürün özeti: [`PROJE_HAFIZASI.md`](PROJE_HAFIZASI.md). Bu dosya soru, yanıt, tarih ve değişen yanıtların kaydıdır.
 
@@ -569,6 +569,38 @@ Kullanıcı aşamayı **Aşama 4** olarak belirtti ve aşağıdaki soruları ank
 - **Aşama:** Aşama 4 / VP-005
 - **Kayıt:** Kullanıcı 29 Aralık 2026’da fiziksel Android Expo Go’da girişin sorunsuz olduğunu, karşılama ekranında `Maçlar yüklenemedi. Yeniden deneyin.` gördüğünü bildirdi ve iki maç oluşturduğunu söyledi. Geliştirme veritabanında üç maç kayıtlı: `Oruç Reis` (28 Aralık), `Bizim salon` ve `Tarihi Salon` (29 Aralık). Hepsi `oyuncu1@vplan.local` hesabına ait, iptal edilmemiş, başlangıçları 30–31 Aralık 2026. Ajan yerel tarayıcıda listeyi denedi.
 - **Durum:** Android liste sonucu başarısız olarak kaydedildi. Tarayıcı kontrolü CORS düzeltmesinden sonra geçti. Kullanıcının Android’de listeyi yeniden denemesi açık.
+
+### Q-077 — Son ayrılma saati tam anında ayrılma
+
+- **Aşama:** Aşama 4 / VP-009
+- **Soru:** Sunucu veya cihaz saati son ayrılma saatine tam eşit olduğunda, kayıtlı asil oyuncu hâlâ ayrılabilir mi?
+- **Geçerli yanıt:** Evet. Tam o anda ayrılma açık kalır; yalnızca saat geçince kapanır.
+- **Yanıt geçmişi:** 29 Aralık 2026, anket yanıtı `open-at-instant`.
+- **Durum:** Geçerli
+
+### Q-078 — İptal edilmiş maçtan ayrılma
+
+- **Aşama:** Aşama 4 / VP-009
+- **Soru:** Kayıtlı oyuncu iptal edilmiş bir maçı açarsa ayrılıp kaydını silebilir mi?
+- **Geçerli yanıt:** Hayır. Ayrılma reddedilir; kayıtlar sahibine görünür kalır; `Ayrıl` gösterilmez.
+- **Yanıt geçmişi:** 29 Aralık 2026, anket yanıtı `no-leave-cancelled`.
+- **Durum:** Geçerli
+
+### Q-079 — Kaydı olmayan hesabın ayrılma isteği
+
+- **Aşama:** Aşama 4 / VP-009
+- **Soru:** Hesabın o maçta kaydı yokken ayrılma istenirse ne olsun? Bu, başarılı ayrılmadan sonra yanıtı kaybolan tekrar isteğini de kapsar.
+- **Geçerli yanıt:** Zaten ayrılmış sayılır. Kayıt oluşturulmaz veya geri getirilmez; oyuncu kayıtsız kalır.
+- **Yanıt geçmişi:** 29 Aralık 2026, anket yanıtı `already-left`.
+- **Durum:** Geçerli
+
+### Q-076 — Yeni oturum aşama teyidi (29 Aralık 2026 akşam)
+
+- **Aşama:** Aşama 4 / VP-009
+- **Soru:** Bu oturumda hangi aşamada devam edelim?
+- **Geçerli yanıt:** Aşama 4 — VP-009 ile devam (kayıtlı sıradaki iş). Kullanıcı önce `Aşama 5` yazmıştı; anket yanıtı Aşama 4 oldu. Aşama 5, VP-009–VP-011 kanıtı olmadan başlatılmaz.
+- **Yanıt geçmişi:** 29 Aralık 2026, kullanıcı mesajı “proceed to Aşama 5”; aynı oturumda anket yanıtı `stage-4`.
+- **Durum:** Geçerli
 
 ### Q-074 — `master-js` saf JavaScript dönüşümü
 

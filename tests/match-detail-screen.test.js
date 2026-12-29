@@ -158,7 +158,21 @@ describe("match details", () => {
     expect(showsMatch()).toBe(false);
     release();
     await expectMatchShown();
-    expect(visibleText()).not.toContain("Yükleniyor");
+    // Match-load Yükleniyor is the loading-only screen. After the match
+    // arrives, owner Katılımcılar may still show Yükleniyor while that
+    // separate request is in flight.
+    await waitFor(() => {
+      const text = visibleText();
+      expect(text).toContain(venue);
+      expect(text).toContain("Tarih");
+      expect(text).toContain("Saat");
+      expect(text).toContain("Salon");
+      expect(text).toContain("Son ayrılma");
+      expect(text).toContain("12 asil + 2 yedek");
+      expect(
+        !text.includes("Yükleniyor") || text.includes("Katılımcılar")
+      ).toBe(true);
+    });
   });
 });
 describe("match that cannot be shown", () => {

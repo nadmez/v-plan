@@ -331,7 +331,7 @@ export default function UpcomingMatchesScreen({ onSignOut }) {
           data={rows}
           keyExtractor={rowKey}
           renderItem={renderItem}
-          initialNumToRender={30}
+          initialNumToRender={Math.max(rows.length, 30)}
           contentInsetAdjustmentBehavior="automatic"
           contentContainerStyle={[
             styles.listContent,

@@ -19,6 +19,8 @@ import {
   CAPACITY_TEXT,
   cancelMatch,
   describeMatchStatus,
+  joinMatch,
+  leaveMatch,
   loadMatch,
   loadMatchAvailability,
   loadParticipants,
@@ -99,14 +101,45 @@ function MatchInfo({ match }) {
   const theme = useTheme();
   const { bottom } = useSafeAreaInsets();
   const { startsAt, leaveDeadline, venue } = match;
-  const upcoming = startsAt.getTime() > Date.now();
-  const canEdit = match.isOwner && match.canceledAt === null && upcoming;
+  const [joinCanceled, setJoinCanceled] = useState(false);
+  const [joinStarted, setJoinStarted] = useState(false);
+  const canceled = match.canceledAt !== null || joinCanceled;
+  const locallyStarted = joinStarted || startsAt.getTime() <= Date.now();
+  const upcoming = !locallyStarted;
+  const canEdit = match.isOwner && !canceled && upcoming;
   const canCancel = canEdit;
   const [confirming, setConfirming] = useState(false);
   const [canceling, setCanceling] = useState(false);
   const [cancelError, setCancelError] = useState(null);
   // Blocks a second tap at once; `disabled` on the button takes effect later.
   const cancelInFlight = useRef(false);
+  const joinInFlight = useRef(false);
+  const leaveInFlight = useRef(false);
+  const [joining, setJoining] = useState(false);
+  const [joinError, setJoinError] = useState(null);
+  const [confirmingLeave, setConfirmingLeave] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [leaveError, setLeaveError] = useState(null);
+  const [leaveDeadlineRejected, setLeaveDeadlineRejected] = useState(false);
+  const [participantsReload, setParticipantsReload] = useState(0);
+  const availability = useMatchAvailability(match, canceled, locallyStarted);
+  const canJoin =
+    !canceled &&
+    !availability.started &&
+    availability.state.status === "loaded" &&
+    availability.state.availability.myStatus === null &&
+    availability.state.availability.mainAvailable > 0;
+  const canLeave =
+    !canceled &&
+    !availability.started &&
+    availability.state.status === "loaded" &&
+    availability.state.availability.myStatus === "main";
+  // Use the last availability serverTime so equality at the deadline stays open
+  // while the screen is settling after that snapshot.
+  const leaveDeadlinePassed =
+    leaveDeadlineRejected ||
+    (availability.state.status === "loaded" &&
+      availability.state.serverTimeMs > leaveDeadline.getTime());
   function openConfirm() {
     if (cancelInFlight.current) {
       return;
@@ -136,13 +169,99 @@ function MatchInfo({ match }) {
     }
     setCancelError(result.message);
   }
+  async function confirmJoin() {
+    if (joinInFlight.current) {
+      return;
+    }
+    joinInFlight.current = true;
+    setJoining(true);
+    setJoinError(null);
+    const result = await joinMatch(match.id);
+    joinInFlight.current = false;
+    setJoining(false);
+    if (result.status === "unauthorized") {
+      return;
+    }
+    if (result.ok) {
+      availability.applyLoaded(result.availability, result.serverTime);
+      setParticipantsReload((count) => count + 1);
+      return;
+    }
+    if (result.error === "match_canceled") {
+      setJoinCanceled(true);
+      return;
+    }
+    if (result.error === "match_started") {
+      setJoinStarted(true);
+      return;
+    }
+    setJoinError(result.message);
+    if (result.error === "main_full") {
+      void availability.fetchAvailability(false);
+    }
+  }
+  function openLeaveConfirm() {
+    if (leaveInFlight.current || leaveDeadlinePassed) {
+      return;
+    }
+    setLeaveError(null);
+    setConfirmingLeave(true);
+  }
+  function closeLeaveConfirm() {
+    if (leaveInFlight.current) {
+      return;
+    }
+    setConfirmingLeave(false);
+  }
+  async function confirmLeave() {
+    if (leaveInFlight.current) {
+      return;
+    }
+    leaveInFlight.current = true;
+    setLeaving(true);
+    setLeaveError(null);
+    const result = await leaveMatch(match.id);
+    leaveInFlight.current = false;
+    setLeaving(false);
+    if (result.status === "unauthorized") {
+      return;
+    }
+    if (result.ok) {
+      setConfirmingLeave(false);
+      availability.applyLoaded(result.availability, result.serverTime);
+      setParticipantsReload((count) => count + 1);
+      return;
+    }
+    if (result.error === "match_canceled") {
+      setConfirmingLeave(false);
+      setJoinCanceled(true);
+      return;
+    }
+    if (result.error === "match_started") {
+      setConfirmingLeave(false);
+      setJoinStarted(true);
+      return;
+    }
+    if (result.error === "leave_deadline_passed") {
+      setConfirmingLeave(false);
+      setLeaveDeadlineRejected(true);
+      return;
+    }
+    setLeaveError(result.message);
+  }
   return (
     <ScrollView
       style={{ backgroundColor: theme.colors.background }}
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={[styles.content, { paddingBottom: 16 + bottom }]}
     >
-      <MatchStatusBlock match={match} />
+      <MatchStatusBlock
+        canceled={canceled}
+        started={availability.started}
+        state={availability.state}
+        serverNowMs={availability.serverNowMs}
+        onRetry={() => void availability.fetchAvailability(true)}
+      />
       <View style={[styles.panel, { backgroundColor: theme.colors.surface }]}>
         <InfoBlock label="Tarih" value={formatDate(startsAt)} />
         <InfoBlock label="Saat" value={formatTime(startsAt)} />
@@ -185,7 +304,63 @@ function MatchInfo({ match }) {
         </Text>
       ) : null}
       {match.isOwner ? (
-        <MatchParticipants key={match.id} matchId={match.id} />
+        <MatchParticipants
+          key={`${match.id}-${participantsReload}`}
+          matchId={match.id}
+        />
+      ) : null}
+      {joinError !== null ? (
+        <Text
+          variant="bodyLarge"
+          selectable
+          accessibilityLiveRegion="polite"
+          style={{ color: theme.colors.error }}
+        >
+          {joinError}
+        </Text>
+      ) : null}
+      {canJoin ? (
+        <Button
+          mode="contained"
+          onPress={() => void confirmJoin()}
+          disabled={joining}
+          style={styles.joinButton}
+          contentStyle={styles.touchTarget}
+        >
+          Katıl
+        </Button>
+      ) : null}
+      {canLeave && leaveDeadlinePassed ? (
+        <Text
+          variant="bodyLarge"
+          selectable
+          accessibilityLiveRegion="polite"
+          style={{ color: theme.colors.onSurface }}
+        >
+          Son ayrılma saati geçti
+        </Text>
+      ) : null}
+      {leaveError !== null && !confirmingLeave ? (
+        <Text
+          variant="bodyLarge"
+          selectable
+          accessibilityLiveRegion="polite"
+          style={{ color: theme.colors.error }}
+        >
+          {leaveError}
+        </Text>
+      ) : null}
+      {canLeave ? (
+        <Button
+          mode="outlined"
+          textColor={theme.colors.error}
+          onPress={openLeaveConfirm}
+          disabled={leaving || leaveDeadlinePassed}
+          style={styles.joinButton}
+          contentStyle={styles.touchTarget}
+        >
+          Ayrıl
+        </Button>
       ) : null}
       <Portal>
         <Modal
@@ -231,6 +406,49 @@ function MatchInfo({ match }) {
           </Dialog.Actions>
         </Modal>
       </Portal>
+      <Portal>
+        <Modal
+          visible={confirmingLeave}
+          onDismiss={closeLeaveConfirm}
+          dismissable={!leaving}
+          overlayAccessibilityLabel="Pencereyi kapat"
+          contentContainerStyle={[
+            styles.dialog,
+            { backgroundColor: theme.colors.surface },
+          ]}
+        >
+          <Dialog.Title>Maçtan ayrılınsın mı?</Dialog.Title>
+          {leaveError !== null ? (
+            <Dialog.Content>
+              <Text
+                variant="bodyLarge"
+                accessibilityLiveRegion="polite"
+                style={{ color: theme.colors.error }}
+              >
+                {leaveError}
+              </Text>
+            </Dialog.Content>
+          ) : null}
+          <Dialog.Actions>
+            <Button
+              onPress={closeLeaveConfirm}
+              disabled={leaving}
+              contentStyle={formStyles.buttonContent}
+            >
+              Vazgeç
+            </Button>
+            <Button
+              onPress={confirmLeave}
+              disabled={leaving}
+              loading={leaving}
+              textColor={theme.colors.error}
+              contentStyle={formStyles.buttonContent}
+            >
+              Evet, ayrıl
+            </Button>
+          </Dialog.Actions>
+        </Modal>
+      </Portal>
     </ScrollView>
   );
 }
@@ -269,10 +487,8 @@ function statusColors(tone, colors) {
       };
   }
 }
-function MatchStatusBlock({ match }) {
-  const theme = useTheme();
-  const locallyStarted = match.startsAt.getTime() <= Date.now();
-  const shouldFetch = match.canceledAt === null && !locallyStarted;
+function useMatchAvailability(match, canceled, locallyStarted) {
+  const shouldFetch = !canceled && !locallyStarted;
   const [state, setState] = useState({ status: "loading" });
   const [, setTick] = useState(0);
   const mountedRef = useRef(true);
@@ -283,6 +499,15 @@ function MatchStatusBlock({ match }) {
     return () => {
       mountedRef.current = false;
     };
+  }, []);
+  const applyLoaded = useCallback((availability, serverTime) => {
+    expiredReloadKeyRef.current = null;
+    setState({
+      status: "loaded",
+      availability,
+      serverTimeMs: serverTime.getTime(),
+      receivedAtMs: Date.now(),
+    });
   }, []);
   const fetchAvailability = useCallback(
     async (showLoading) => {
@@ -302,15 +527,9 @@ function MatchStatusBlock({ match }) {
         setState({ status: "failed", message: result.message });
         return;
       }
-      expiredReloadKeyRef.current = null;
-      setState({
-        status: "loaded",
-        availability: result.availability,
-        serverTimeMs: result.serverTime.getTime(),
-        receivedAtMs: Date.now(),
-      });
+      applyLoaded(result.availability, result.serverTime);
     },
-    [match.id]
+    [applyLoaded, match.id]
   );
   useEffect(() => {
     if (!shouldFetch) {
@@ -347,7 +566,11 @@ function MatchStatusBlock({ match }) {
     }, waitMs + timerMarginMs);
     return () => clearTimeout(timer);
   }, [fetchAvailability, serverNowMs, shouldFetch, started, state]);
-  if (match.canceledAt !== null) {
+  return { state, started, serverNowMs, fetchAvailability, applyLoaded };
+}
+function MatchStatusBlock({ canceled, started, state, serverNowMs, onRetry }) {
+  const theme = useTheme();
+  if (canceled) {
     return (
       <View
         style={[
@@ -426,7 +649,7 @@ function MatchStatusBlock({ match }) {
         </Text>
         <Button
           mode="contained"
-          onPress={() => void fetchAvailability(true)}
+          onPress={onRetry}
           style={styles.retryButton}
           contentStyle={styles.touchTarget}
         >
@@ -624,6 +847,10 @@ const styles = StyleSheet.create({
   },
   retryButton: {
     alignSelf: "flex-start",
+    minHeight: 48,
+    minWidth: 48,
+  },
+  joinButton: {
     minHeight: 48,
     minWidth: 48,
   },
