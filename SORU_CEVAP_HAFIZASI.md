@@ -1,6 +1,6 @@
 # v-plan — Soru-cevap hafızası
 
-Son güncelleme: 29 Aralık 2026 (Aşama 4 öncesi turu)
+Son güncelleme: 29 Aralık 2026 (Aşama 4 karşılama listesi)
 Amaç: Ajanların daha önce sorulmuş ürün, teslim ve ortam sorularını yeniden sormaması.  
 Güncel ürün özeti: [`PROJE_HAFIZASI.md`](PROJE_HAFIZASI.md). Bu dosya soru, yanıt, tarih ve değişen yanıtların kaydıdır.
 
@@ -563,6 +563,12 @@ Kullanıcı aşamayı **Aşama 4** olarak belirtti ve aşağıdaki soruları ank
 - **Soru:** Ajan kullanıcıya soruları hangi biçimde sormalı?
 - **Geçerli yanıt:** Kullanıcıya sorulan tüm sorular anket (`ask_question`) biçiminde, olası yanıtlar seçenek olarak sunularak sorulur (önerilen seçenek ilk sırada).
 - **Durum:** Geçerli
+
+### Q-075 — Android karşılama listesi hatası ve yerel tarayıcı kontrolü
+
+- **Aşama:** Aşama 4 / VP-005
+- **Kayıt:** Kullanıcı 29 Aralık 2026’da fiziksel Android Expo Go’da girişin sorunsuz olduğunu, karşılama ekranında `Maçlar yüklenemedi. Yeniden deneyin.` gördüğünü bildirdi ve iki maç oluşturduğunu söyledi. Geliştirme veritabanında üç maç kayıtlı: `Oruç Reis` (28 Aralık), `Bizim salon` ve `Tarihi Salon` (29 Aralık). Hepsi `oyuncu1@vplan.local` hesabına ait, iptal edilmemiş, başlangıçları 30–31 Aralık 2026. Ajan yerel tarayıcıda listeyi denedi.
+- **Durum:** Android liste sonucu başarısız olarak kaydedildi. Tarayıcı kontrolü CORS düzeltmesinden sonra geçti. Kullanıcının Android’de listeyi yeniden denemesi açık.
 
 ### Q-074 — `master-js` saf JavaScript dönüşümü
 
